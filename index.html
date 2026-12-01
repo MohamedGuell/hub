@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="theme-color" content="#09090b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Hub personnel : lecteur vidéo, jeux dans le navigateur et raccourcis vers mes applications.">
   <title>Hub</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'><circle cx='12' cy='12' r='3'/><path d='M3 12h3m12 0h3M12 3v3m0 12v3'/></svg>">
   <style>
@@ -15,7 +17,7 @@
       --border: rgba(255, 255, 255, 0.07);
       --border-hover: rgba(255, 255, 255, 0.16);
       --text: #f4f4f5;
-      --text-muted: #71717a;
+      --text-muted: #8f8f99;
       --text-secondary: #a1a1aa;
       --accent: #ededed;
       --accent-inverse: #09090b;
@@ -952,6 +954,73 @@
       }
     }
 
+    /* ---------- Dépendances réseau, états vides, formulaires, accessibilité ---------- */
+    .card-net {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    .card-net::before {
+      content: '';
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .card-net.local::before { background: var(--green); }
+    .cards-empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--text);
+      text-decoration: underline;
+      cursor: pointer;
+      font: inherit;
+    }
+    .form-hint {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin: -4px 0 12px;
+    }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface-elevated);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .history-row-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .history-row-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    :focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
     /* ---------- Message d'accueil ---------- */
     .welcome {
       max-width: 1240px;
@@ -1034,7 +1103,7 @@
     <div class="header-actions">
       <div class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="filter-input" placeholder="Rechercher..." oninput="onFilterInput(this.value)">
+        <input type="text" id="filter-input" placeholder="Rechercher..." aria-label="Rechercher une application" autocomplete="off" oninput="onFilterInput(this.value)">
         <span class="search-kbd">/</span>
       </div>
 
@@ -1070,11 +1139,12 @@
   <div class="nav-bar">
     <h1 class="page-title">Applications & Médias</h1>
     <div class="categories-tabs">
-      <button class="tab-btn active" onclick="setCategory('all', this)">Tous</button>
-      <button class="tab-btn" onclick="setCategory('video', this)">YouTube</button>
-      <button class="tab-btn" onclick="setCategory('streaming', this)">Streaming</button>
-      <button class="tab-btn" onclick="setCategory('live', this)">Direct TV</button>
-      <button class="tab-btn" onclick="setCategory('games', this)">Jeux</button>
+      <button class="tab-btn active" aria-pressed="true" onclick="setCategory('all', this)">Tous</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('video', this)">YouTube</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('streaming', this)">Streaming</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('live', this)">Direct TV</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('games', this)">Jeux</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('local', this)" title="Applications entièrement hébergées dans le hub : elles fonctionnent partout où le hub s'ouvre">100 % local</button>
     </div>
   </div>
 
@@ -1085,7 +1155,7 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Reprendre le visionnage</span>
       </div>
-      <button onclick="clearWatchHistory()" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer;">Effacer l'historique</button>
+      <button onclick="clearWatchHistory()" style="background: none; border: none; color: var(--text-secondary); font-size: 0.75rem; cursor: pointer;">Effacer l'historique</button>
     </div>
     <div class="continue-shelf-grid" id="continue-grid"></div>
   </div>
@@ -1095,7 +1165,7 @@
     <div class="cards-grid" id="cards-container">
 
       <!-- CARD 1: YouTube Sans Pub -->
-      <div class="app-card" data-category="video" data-keywords="youtube ytb sans pub musique videos tendances chaines recherche">
+      <div class="app-card" data-net="external" data-category="video" data-keywords="youtube ytb sans pub musique videos tendances chaines recherche">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1118,6 +1188,7 @@
             <span class="tag">Anti-pub</span>
             <span class="tag">Lecture auto</span>
           </div>
+          <div class="card-net">Nécessite youtube-nocookie.com et i.ytimg.com</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./yt/', 'YouTube Sans Pub')">Lancer</button>
             <a class="btn btn-subtle" href="./yt/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1126,7 +1197,7 @@
       </div>
 
       <!-- CARD 2: Movy (Z-Stream) -->
-      <div class="app-card" data-category="streaming" data-keywords="movy zstream z-stream films series cinema netflix streaming hd vf vostfr">
+      <div class="app-card" data-net="external" data-category="streaming" data-keywords="movy zstream z-stream films series cinema netflix streaming hd vf vostfr">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1153,6 +1224,7 @@
             <span class="tag">Multi-Serveurs</span>
             <span class="tag">GitHub Pages</span>
           </div>
+          <div class="card-net">Lecteurs vidéo de sites tiers</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('https://mohamedguell.github.io/movy/', 'Movy (Z-Stream)')">Lancer</button>
             <a class="btn btn-subtle" href="https://mohamedguell.github.io/movy/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1161,7 +1233,7 @@
       </div>
 
       <!-- CARD 3: Direct TV & Sport -->
-      <div class="app-card" data-category="live" data-keywords="direct tv sport live streaming bein sports canal+ canal plus rmc dazn eurosport ligue 1 champions league ufc f1 foot">
+      <div class="app-card" data-net="external" data-category="live" data-keywords="direct tv sport live streaming bein sports canal+ canal plus rmc dazn eurosport ligue 1 champions league ufc f1 foot">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1186,6 +1258,7 @@
             <span class="tag">RMC & DAZN</span>
             <span class="tag">Multi-Serveurs</span>
           </div>
+          <div class="card-net">Flux de sites tiers</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./live/', 'Direct TV & Sport')">Regarder</button>
             <a class="btn btn-subtle" href="./live/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1194,7 +1267,7 @@
       </div>
 
       <!-- CARD 4: Minecraft (Local Singleplayer) -->
-      <div class="app-card" data-category="games" data-keywords="minecraft eaglercraft crafting survie solo blocs sandbox local voxels">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="minecraft eaglercraft crafting survie solo blocs sandbox local voxels">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1219,6 +1292,7 @@
             <span class="tag">Solo Hors-Ligne</span>
             <span class="tag">Sauvegarde Locale</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/minecraft/', 'Minecraft')">Lancer</button>
             <a class="btn btn-subtle" href="./games/minecraft/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1227,7 +1301,7 @@
       </div>
 
       <!-- CARD 5: Counter-Strike 1.6 -->
-      <div class="app-card" data-category="games" data-keywords="cs 1.6 counter strike dust2 assault inferno aztec bots multijoueur fps classique">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="cs 1.6 counter strike dust2 assault inferno aztec bots multijoueur fps classique">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1248,12 +1322,13 @@
           <div class="card-name-row">
             <h2 class="card-name">Counter-Strike (Solo Bots & LAN)</h2>
           </div>
-          <p class="card-desc">Le légendaire CS en version tactique locale : armes cultes (AK47, M4A1, AWP), pose/désamorçage de bombe, bots IA hors-ligne et salles LAN privées entre collègues.</p>
+          <p class="card-desc">Le légendaire CS dans le navigateur : armes cultes (AK47, M4A1, AWP), pose/désamorçage de bombe, bots et salles privées entre collègues.</p>
           <div class="card-tags">
             <span class="tag">FPS Tactique</span>
             <span class="tag">Solo + Bots</span>
             <span class="tag">Salles LAN</span>
           </div>
+          <div class="card-net">Jeu hébergé sur un site tiers (guyzyskind.com)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/cs16/', 'Counter-Strike 1.6')">Lancer</button>
             <a class="btn btn-subtle" href="./games/cs16/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1262,7 +1337,7 @@
       </div>
 
       <!-- CARD 6: CoD: World at War Zombies -->
-      <div class="app-card" data-category="games" data-keywords="zombie zombies waw world at war cod call of duty nacht der untoten raygun mystery box shooter fps">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="zombie zombies waw world at war cod call of duty nacht der untoten raygun mystery box shooter fps">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1285,6 +1360,7 @@
             <span class="tag">Solo & LAN</span>
             <span class="tag">WebGL</span>
           </div>
+          <div class="card-net">Moteur dans le hub, données via raw.githubusercontent.com</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/zombies/', 'World at War Zombie')">Lancer</button>
             <a class="btn btn-subtle" href="./games/zombies/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1293,7 +1369,7 @@
       </div>
 
       <!-- CARD 7: Bunny Hop CS -->
-      <div class="app-card" data-category="games" data-keywords="bhop bunny hop counter strike cs source quake strafe saut vitesse">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="bhop bunny hop counter strike cs source quake strafe saut vitesse">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1315,6 +1391,7 @@
             <span class="tag">Compteur Vitesse</span>
             <span class="tag">Local</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/bhop/', 'Bunny Hop CS')">Lancer</button>
             <a class="btn btn-subtle" href="./games/bhop/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1323,7 +1400,7 @@
       </div>
 
       <!-- CARD 8: CS:S Surf -->
-      <div class="app-card" data-category="games" data-keywords="surf css counter strike surfd rampes solo fps source">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="surf css counter strike surfd rampes solo fps source">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1341,12 +1418,13 @@
           <div class="card-name-row">
             <h2 class="card-name">CS:S Surf</h2>
           </div>
-          <p class="card-desc">Surf Counter-Strike Source optimisé plein écran. 20 maps classiques, physique Source fluide et démarrage local instantané.</p>
+          <p class="card-desc">Surf Counter-Strike Source optimisé plein écran. 20 maps classiques, physique Source fluide et démarrage instantané.</p>
           <div class="card-tags">
             <span class="tag">Source Physics</span>
             <span class="tag">20 Maps</span>
-            <span class="tag">Local</span>
+            <span class="tag">Solo</span>
           </div>
+          <div class="card-net">Jeu hébergé sur un site tiers (surfd.net)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('https://mohamedguell.github.io/surfd/', 'CS:S Surf')">Lancer</button>
             <a class="btn btn-subtle" href="https://mohamedguell.github.io/surfd/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1355,7 +1433,7 @@
       </div>
 
       <!-- CARD 9: Gran Turismo (PS1) -->
-      <div class="app-card" data-category="games" data-keywords="gran turismo gt ps1 playstation course voitures simulateur retro arcade">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="gran turismo gt ps1 playstation course voitures simulateur retro arcade">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1379,6 +1457,7 @@
             <span class="tag">Émulateur PS1</span>
             <span class="tag">Sauvegarde</span>
           </div>
+          <div class="card-net">Émulateur d'un site tiers (retrogames.cc)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/granturismo/', 'Gran Turismo (PS1)')">Lancer</button>
             <a class="btn btn-subtle" href="./games/granturismo/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1387,7 +1466,7 @@
       </div>
 
       <!-- CARD 10: SSX Tricky -->
-      <div class="app-card" data-category="games" data-keywords="ssx ssx tricky snowboard glisse tricks arcade course hiver">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="ssx ssx tricky snowboard glisse tricks arcade course hiver">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1411,6 +1490,7 @@
             <span class="tag">Tricks & Boost</span>
             <span class="tag">Arcade</span>
           </div>
+          <div class="card-net">Émulateur d'un site tiers (retrogames.cc)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/ssx/', 'SSX Tricky')">Lancer</button>
             <a class="btn btn-subtle" href="./games/ssx/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1419,7 +1499,7 @@
       </div>
 
       <!-- CARD 11: Tetris Classic -->
-      <div class="app-card" data-category="games" data-keywords="tetris puzzle briques retro nes arcade classique score">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="tetris puzzle briques retro nes arcade classique score">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1444,6 +1524,7 @@
             <span class="tag">&lt; 20 Ko</span>
             <span class="tag">Local</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/tetris/', 'Tetris Classic')">Lancer</button>
             <a class="btn btn-subtle" href="./games/tetris/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1452,7 +1533,7 @@
       </div>
 
       <!-- CARD 12: 2048 -->
-      <div class="app-card" data-category="games" data-keywords="2048 puzzle maths tuiles chiffres retro local">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="2048 puzzle maths tuiles chiffres retro local">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1475,6 +1556,7 @@
             <span class="tag">Instantané</span>
             <span class="tag">Local</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/2048/', '2048')">Lancer</button>
             <a class="btn btn-subtle" href="./games/2048/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1483,14 +1565,15 @@
       </div>
 
     </div>
+    <div class="cards-empty" id="cards-empty" hidden>Aucune application ne correspond. <button class="link-btn" onclick="resetFilters()">Tout afficher</button></div>
   </main>
 
   <!-- Profile & Account Modal -->
-  <div class="modal-overlay" id="profile-modal">
+  <div class="modal-overlay" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="profile-modal-title">Mon Profil Joueur</h2>
-        <button class="modal-close" onclick="closeProfileModal()">✕</button>
+        <button class="modal-close" onclick="closeProfileModal()" aria-label="Fermer">✕</button>
       </div>
 
       <div class="modal-content">
@@ -1501,27 +1584,29 @@
             <button class="btn btn-subtle" id="tab-register-btn" onclick="toggleAuthTab('register')">Créer un profil</button>
           </div>
 
-          <!-- Login Form -->
+          <p class="form-hint" id="auth-notice" style="margin: 0 0 12px;" hidden></p>
+
+          <!-- Connexion : choisir son profil dans la liste, puis saisir le mot de passe -->
           <form id="login-form" onsubmit="handleLogin(event)">
             <div class="form-group" style="margin-bottom: 12px;">
-              <label>Nom du profil</label>
+              <label for="login-profile-select">Votre profil</label>
               <select id="login-profile-select"></select>
             </div>
             <div class="form-group" style="margin-bottom: 16px;">
-              <label>Mot de passe</label>
-              <input type="password" id="login-password" placeholder="Votre mot de passe..." required>
+              <label for="login-password">Mot de passe</label>
+              <input type="password" id="login-password" placeholder="Votre mot de passe…" autocomplete="current-password" required>
             </div>
             <button type="submit" class="btn btn-solid" style="width: 100%;">Déverrouiller le profil</button>
           </form>
 
-          <!-- Register Form -->
+          <!-- Création d'un profil -->
           <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
             <div class="form-group" style="margin-bottom: 12px;">
-              <label>Nom du profil (pseudo)</label>
-              <input type="text" id="reg-username" placeholder="ex: Mohamed" required autocomplete="off">
+              <label for="reg-username">Nom du profil (pseudo)</label>
+              <input type="text" id="reg-username" placeholder="ex : Mohamed" maxlength="30" required autocomplete="off">
             </div>
             <div class="form-group" style="margin-bottom: 12px;">
-              <label>Avatar</label>
+              <label for="reg-avatar">Avatar</label>
               <select id="reg-avatar">
                 <option value="🥷">🥷 Ninja</option>
                 <option value="👾">👾 Gamer Rétro</option>
@@ -1530,10 +1615,11 @@
                 <option value="👑">👑 Pro</option>
               </select>
             </div>
-            <div class="form-group" style="margin-bottom: 16px;">
-              <label>Mot de passe de protection</label>
-              <input type="password" id="reg-password" placeholder="Définir un mot de passe..." required>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label for="reg-password">Mot de passe</label>
+              <input type="password" id="reg-password" placeholder="Définir un mot de passe…" autocomplete="new-password" required>
             </div>
+            <p class="form-hint" style="margin-top: 0;">Le profil est enregistré dans le cloud et se retrouve sur tous vos appareils. Choisissez un mot de passe que vous n'utilisez pas ailleurs : il ne peut pas être récupéré en cas d'oubli.</p>
             <button type="submit" class="btn btn-solid" style="width: 100%;">Créer et activer le profil</button>
           </form>
         </div>
@@ -1562,21 +1648,21 @@
               <div style="font-size: 1.15rem; font-weight: 700;" id="stat-2048">0</div>
             </div>
             <div style="background: var(--surface-elevated); padding: 10px; border-radius: 8px; border: 1px solid var(--border); text-align: center;">
-              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Surf Maps</div>
-              <div style="font-size: 1.15rem; font-weight: 700;" id="stat-surf">0</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Vidéos vues</div>
+              <div style="font-size: 1.15rem; font-weight: 700;" id="stat-videos">0</div>
             </div>
             <div style="background: var(--surface-elevated); padding: 10px; border-radius: 8px; border: 1px solid var(--border); text-align: center;">
-              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Bhop Speed</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Bhop max</div>
               <div style="font-size: 1.15rem; font-weight: 700;" id="stat-bhop">0</div>
             </div>
           </div>
 
-          <!-- Auto-Sync Status -->
+          <!-- Où sont les données -->
           <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
             <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0;"></div>
             <div style="font-size: 0.8rem; color: #d1fae5;">
-              <b>Progression & Visionnage synchronisés automatiquement</b><br>
-              <span style="font-size: 0.72rem; color: #a7f3d0;">Vos historiques YouTube, Movy et Z-Live sont appliqués directement dès la connexion.</span>
+              <b>Scores, historique et favoris enregistrés dans le cloud</b><br>
+              <span style="font-size: 0.72rem; color: #a7f3d0;">Connectez-vous à ce profil sur n'importe quel appareil pour tout retrouver.</span>
             </div>
           </div>
 
@@ -1591,37 +1677,25 @@
             </div>
           </div>
 
-          <!-- Optional Advanced Tools (Folded) -->
-          <details style="font-size: 0.75rem; color: var(--text-muted); cursor: pointer; padding-top: 6px;">
-            <summary>Options avancées de sauvegarde manuelle</summary>
-            <div style="margin-top: 8px; display: flex; gap: 8px;">
-              <button class="btn btn-subtle" style="font-size: 0.72rem; padding: 4px 8px;" onclick="exportToGoogleDrive()">Exporter JSON</button>
-              <label class="btn btn-subtle" style="font-size: 0.72rem; padding: 4px 8px; cursor: pointer; margin: 0;">
-                Importer JSON
-                <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importSaveFile(event)">
-              </label>
-            </div>
-          </details>
+          <button class="link-btn" style="align-self: flex-start; font-size: 0.74rem; color: var(--text-secondary);" onclick="deleteProfile()">Supprimer ce profil…</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Leaderboard Modal -->
-  <div class="modal-overlay" id="leaderboard-modal">
+  <div class="modal-overlay" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>Classement Local & Records</h2>
-        <button class="modal-close" onclick="closeLeaderboardModal()">✕</button>
+        <h2 id="leaderboard-modal-title">Classement local &amp; records</h2>
+        <button class="modal-close" onclick="closeLeaderboardModal()" aria-label="Fermer">✕</button>
       </div>
 
       <div class="modal-content">
         <div class="leaderboard-tabs">
-          <button class="lb-tab active" onclick="switchLbTab('tetris', this)">Tetris</button>
-          <button class="lb-tab" onclick="switchLbTab('2048', this)">2048</button>
-          <button class="lb-tab" onclick="switchLbTab('surf', this)">CS:S Surf</button>
-          <button class="lb-tab" onclick="switchLbTab('bhop', this)">Bunny Hop</button>
-          <button class="lb-tab" onclick="switchLbTab('zombies', this)">WaW Zombies</button>
+          <button class="lb-tab active" data-game="tetris" aria-pressed="true" onclick="switchLbTab('tetris')">Tetris</button>
+          <button class="lb-tab" data-game="2048" aria-pressed="false" onclick="switchLbTab('2048')">2048</button>
+          <button class="lb-tab" data-game="bhop" aria-pressed="false" onclick="switchLbTab('bhop')">Bunny Hop</button>
         </div>
 
         <div id="lb-table-container">
@@ -1635,7 +1709,7 @@
   <div id="viewer-modal">
     <div class="viewer-bar">
       <div class="viewer-left">
-        <div class="window-dots">
+        <div class="window-dots" aria-hidden="true">
           <span class="dot dot-close" onclick="closeViewer()" title="Fermer (Echap)"></span>
           <span class="dot dot-minimize" onclick="closeViewer()" title="Réduire"></span>
           <span class="dot dot-maximize" onclick="toggleViewerFullscreen()" title="Plein écran"></span>
@@ -1651,7 +1725,7 @@
       </div>
     </div>
     <div class="viewer-frame-wrapper">
-      <iframe id="viewer-frame" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="origin"></iframe>
+      <iframe id="viewer-frame" title="Application" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="origin"></iframe>
     </div>
   </div>
 
@@ -1659,7 +1733,7 @@
   <footer>
     <div class="footer-left">
       <span class="indicator-dot"></span>
-      <span id="footer-sync-status">Profil local prêt</span>
+      <span id="footer-sync-status">Données enregistrées dans ce navigateur</span>
     </div>
     <div>
       
@@ -1668,718 +1742,1106 @@
   </footer>
 
   <script>
+    'use strict';
+
+    // ==========================================
+    // 1. OUTILS, NETTOYAGE DES DONNÉES
+    // ==========================================
+    const AVATARS = ['🥷', '👾', '🏄', '🚀', '👑', '👤'];
+    const GAMES = { tetris: 'Tetris', '2048': '2048', bhop: 'Bunny Hop' };
+    const PBKDF2_ITERATIONS = 150000;
+
+    // Ce que le navigateur garde en local.
+    const KEY_SESSION = 'hub_session_v2';          // profil connecté sur ce navigateur
+    const KEY_OWNER = 'hub_data_owner_v2';         // à quel profil appartiennent les historiques locaux
+    const KEY_DIRECTORY = 'hub_profiles_cache_v2'; // copie de l'annuaire (affichage immédiat du menu)
+    const KEY_BOARD = 'hub_board_cache_v2';        // copie du classement
+    const KEY_GUEST_SCORES = 'hub_guest_scores_v2';
+    const KEY_LAST = 'hub_last_user_v1';
+    const KEY_LEGACY_USERS = 'hub_users_v1';       // anciens profils (avant le cloud), repris à la connexion
+
+    // Données des applications, rattachées au profil et synchronisées avec lui.
+    const KEY_YT_HISTORY = 'yt_history_v1';
+    const KEY_YT_FAVS = 'hubyt_favs_v1';
+    const KEY_YT_PROGRESS = 'hubyt_progress_v1';
+    const KEY_MOVY_HISTORY = 'movy_history_v1';
+    const SYNC_KEYS = [KEY_YT_HISTORY, KEY_YT_FAVS, KEY_YT_PROGRESS, KEY_MOVY_HISTORY];
+
+    let activeUser = null;       // { id, name, avatar, readKey, writeKey, stats, vaultTime }
     let currentViewerUrl = '';
 
-    // ==========================================
-    // 1. DATA STORAGE & PROFILES ARCHITECTURE
-    // ==========================================
-    const STORAGE_KEY_PROFILES = 'hub_users_v1';
-    const STORAGE_KEY_ACTIVE = 'hub_active_user_v1';
-    const STORAGE_KEY_SCORES = 'hub_leaderboard_v1';
+    const $ = id => document.getElementById(id);
 
-    let activeUser = null;
-
-    // SHA-256 password hasher
-    async function hashPassword(str) {
-      const msgBuffer = new TextEncoder().encode(str);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function getUsers() {
+    function readJson(key, fallback) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILES) || '[]');
+        const raw = localStorage.getItem(key);
+        return raw == null ? fallback : JSON.parse(raw);
       } catch (e) {
-        return [];
+        return fallback;
       }
     }
 
-    function saveUsers(users) {
-      localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(users));
+    function writeJson(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
-    function getLeaderboard() {
+    function readText(key) {
+      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+
+    function removeKeys(...keys) {
+      try { keys.forEach(key => localStorage.removeItem(key)); } catch (e) {}
+    }
+
+    // Petit constructeur d'éléments : le texte passe toujours par textContent,
+    // jamais par innerHTML, pour qu'aucune donnée ne puisse injecter du code.
+    function el(tag, props, ...children) {
+      const node = document.createElement(tag);
+      for (const key in (props || {})) {
+        const value = props[key];
+        if (value == null || value === false) continue;
+        if (key === 'class') node.className = value;
+        else if (key === 'text') node.textContent = value;
+        else if (key === 'style') node.style.cssText = value;
+        else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+        else node.setAttribute(key, value === true ? '' : value);
+      }
+      for (const child of children) {
+        if (child == null || child === false) continue;
+        node.append(child.nodeType ? child : document.createTextNode(String(child)));
+      }
+      return node;
+    }
+
+    /* ---------- Nettoyage de tout ce qui vient de l'extérieur ---------- */
+    // (cloud, messages des applications ouvertes dans le hub, données déjà présentes ici)
+    function cleanText(value, max) {
+      if (typeof value !== 'string' && typeof value !== 'number') return '';
+      return String(value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+    }
+
+    // Une date affichée ne contient que des chiffres et des séparateurs (« 01/12 à 14:05 »).
+    function cleanDate(value) {
+      const text = cleanText(value, 40);
+      return /^[\d\s/.:,àh-]*$/i.test(text) ? text : '';
+    }
+
+    function clampInt(value, min, max, fallback) {
+      const n = Math.floor(Number(value));
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    }
+
+    function safeHttpsUrl(value) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES) || '{}');
+        const u = new URL(String(value));
+        return u.protocol === 'https:' ? u.href : '';
       } catch (e) {
-        return {};
+        return '';
       }
     }
 
-    function saveLeaderboard(lb) {
-      localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(lb));
+    const isHex = (value, size) => typeof value === 'string' && value.length === size && /^[0-9a-f]+$/.test(value);
+
+    function sanitizeYtItem(item) {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(item.id)) return null;
+      const channelId = cleanText(item.channelId, 40);
+      return {
+        id: item.id,
+        title: cleanText(item.title, 200) || 'Vidéo YouTube',
+        uploader: cleanText(item.uploader, 100),
+        channelId: /^[\w-]*$/.test(channelId) ? channelId : '',
+        duration: clampInt(item.duration, 0, 1e7, 0),
+        live: item.live === true,
+        thumb: `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`,
+        date: cleanDate(item.date),
+        timestamp: clampInt(item.timestamp, 0, 8640000000000000, 0)
+      };
     }
 
-    // Initialize Active User & Auto-apply data
-    function initUser() {
+    function sanitizeMovyItem(item) {
+      if (!item || typeof item !== 'object') return null;
+      const id = cleanText(item.id, 20);
+      if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
+      const isTv = item.type === 'tv';
+      return {
+        id,
+        title: cleanText(item.title, 200) || 'Film',
+        type: isTv ? 'tv' : 'movie',
+        season: isTv ? clampInt(item.season, 1, 999, 1) : null,
+        episode: isTv ? clampInt(item.episode, 1, 9999, 1) : null,
+        poster: safeHttpsUrl(item.poster),
+        date: cleanDate(item.date),
+        timestamp: clampInt(item.timestamp, 0, 8640000000000000, 0)
+      };
+    }
+
+    const sanitizeList = (list, clean, max) => (Array.isArray(list) ? list : []).map(clean).filter(Boolean).slice(0, max);
+
+    function sanitizeProgress(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object') return out;
+      Object.keys(raw).filter(id => /^[A-Za-z0-9_-]{11}$/.test(id)).slice(0, 120).forEach(id => {
+        const p = raw[id];
+        if (!p || typeof p !== 'object') return;
+        out[id] = { t: clampInt(p.t, 0, 1e7, 0), d: clampInt(p.d, 0, 1e7, 0), at: clampInt(p.at, 0, 8640000000000000, 0) };
+      });
+      return out;
+    }
+
+    function sanitizeStats(raw) {
+      const stats = {};
+      for (const game in GAMES) stats[game] = clampInt(raw && raw[game], 0, 1e12, 0);
+      return stats;
+    }
+
+    // Format des données d'un profil (c'est ce qui est stocké dans son coffre).
+    function sanitizeData(raw) {
+      const data = raw && typeof raw === 'object' ? raw : {};
+      return {
+        stats: sanitizeStats(data.stats),
+        ytHistory: sanitizeList(data.ytHistory, sanitizeYtItem, 60),
+        ytFavs: sanitizeList(data.ytFavs, sanitizeYtItem, 200),
+        ytProgress: sanitizeProgress(data.ytProgress),
+        movyHistory: sanitizeList(data.movyHistory, sanitizeMovyItem, 30)
+      };
+    }
+
+    const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('');
+    const fromHex = hex => new Uint8Array((hex.match(/.{2}/g) || []).map(b => parseInt(b, 16)));
+
+    // ==========================================
+    // 2. CLOUD : base Firestore (Google Cloud, offre gratuite)
+    // ==========================================
+    // Le navigateur parle directement à la base, sans serveur ni compte Google. Les règles
+    // du dépôt (firestore.rules) décident de ce qui est permis :
+    //   profiles  annuaire public (pseudo, avatar)            → menu de connexion
+    //   board     scores publics                              → classement
+    //   vault     données privées ; l'adresse du document est dérivée du mot de passe
+    //   keys / tickets  preuve du mot de passe exigée pour toute écriture (jamais lisibles)
+    const CLOUD_PROJECT = 'hub-profils-76fa9e';
+    const CLOUD_DOCS = `projects/${CLOUD_PROJECT}/databases/(default)/documents`;
+    const CLOUD_URL = `https://firestore.googleapis.com/v1/${CLOUD_DOCS}`;
+
+    const fsValue = v => typeof v === 'string' ? { stringValue: v }
+      : typeof v === 'number' ? { integerValue: String(Math.floor(v)) }
+      : { mapValue: { fields: fsFields(v) } };
+    const fsFields = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fsValue(v)]));
+    function fsRead(value) {
+      if (!value || typeof value !== 'object') return null;
+      if ('stringValue' in value) return value.stringValue;
+      if ('integerValue' in value) return Number(value.integerValue);
+      if ('mapValue' in value) return fsObject(value.mapValue.fields);
+      return null;
+    }
+    const fsObject = fields => Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, fsRead(v)]));
+    const docName = (collection, id) => `${CLOUD_DOCS}/${collection}/${id}`;
+    const serverTime = field => [{ fieldPath: field, setToServerValue: 'REQUEST_TIME' }];
+
+    async function cloudFetch(path, options) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       try {
-        localStorage.removeItem('tv_sport_history');
-        const g = JSON.parse(localStorage.getItem('hub_global_watch_v1') || '{}');
-        if (g.zlive) {
-          delete g.zlive;
-          localStorage.setItem('hub_global_watch_v1', JSON.stringify(g));
+        const res = await fetch(CLOUD_URL + path, Object.assign({ signal: ctrl.signal }, options));
+        const body = await res.json().catch(() => null);
+        if (!res.ok) {
+          const err = new Error((body && body.error && body.error.message) || 'HTTP ' + res.status);
+          err.status = res.status;
+          err.code = (body && body.error && body.error.status) || '';
+          throw err;
         }
-      } catch (e) {}
+        return body || {};
+      } catch (e) {
+        if (!e.status) e.offline = true;      // réseau coupé, pare-feu, délai dépassé
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-      const savedUsername = localStorage.getItem(STORAGE_KEY_ACTIVE);
-      const users = getUsers();
-      if (savedUsername) {
-        const found = users.find(u => u.username === savedUsername);
-        if (found) {
-          activeUser = found;
-          if (activeUser.history && activeUser.history.zlive) {
-            delete activeUser.history.zlive;
-            saveUsers(users);
-          }
-          updateNavProfileUI();
-          renderContinueWatchingShelf();
+    const cloudCommit = (writes, keepalive) => cloudFetch(':commit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes }),
+      keepalive: !!keepalive
+    });
+
+    /* ---------- Clés dérivées du mot de passe ---------- */
+    // Le mot de passe ne quitte jamais le navigateur. On en dérive deux clés : l'une donne
+    // l'adresse du coffre (lecture), l'autre sert de preuve pour écrire.
+    async function deriveKeys(password, saltHex) {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: PBKDF2_ITERATIONS }, material, 512));
+      return { readKey: toHex(bits.slice(0, 32)), writeKey: toHex(bits.slice(32)) };
+    }
+
+    const sha256Hex = async text => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+    const profileId = name => toHex(new TextEncoder().encode(name.toLowerCase()));
+
+    /* ---------- Écritures élémentaires ---------- */
+    const ticketWrite = user => ({ update: { name: docName('tickets', user.id), fields: fsFields({ key: user.writeKey }) }, updateTransforms: serverTime('at') });
+    const boardWrite = user => ({
+      update: { name: docName('board', user.id), fields: fsFields({ name: user.name, avatar: user.avatar, scores: user.stats }) },
+      updateTransforms: serverTime('updatedAt')
+    });
+    const vaultWrite = (user, json) => ({
+      update: { name: docName('vault', user.readKey), fields: fsFields({ profile: user.id, data: json }) },
+      updateTransforms: serverTime('updatedAt')
+    });
+
+    /* ---------- Annuaire des profils ---------- */
+    let directory = [];              // [{ id, name, avatar, salt }]
+    let directoryState = 'loading';  // 'loading' | 'ok' | 'offline'
+
+    function sanitizeDirectory(list) {
+      const seen = new Set();
+      return (Array.isArray(list) ? list : []).map(p => {
+        if (!p || !/^[0-9a-f]{2,240}$/.test(p.id || '') || !isHex(p.salt, 32) || seen.has(p.id)) return null;
+        const name = cleanText(p.name, 30);
+        if (!name) return null;
+        seen.add(p.id);
+        return { id: p.id, name, avatar: AVATARS.includes(p.avatar) ? p.avatar : '👤', salt: p.salt };
+      }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })).slice(0, 300);
+    }
+
+    // Chargé seulement à l'ouverture de la fenêtre de connexion : la page d'accueil
+    // ne contacte aucun serveur tant qu'on n'utilise pas de profil.
+    async function loadDirectory() {
+      directoryState = 'loading';
+      try {
+        const res = await cloudFetch('/profiles?pageSize=300');
+        directory = sanitizeDirectory((res.documents || []).map(doc => Object.assign(fsObject(doc.fields), { id: doc.name.split('/').pop() })));
+        writeJson(KEY_DIRECTORY, directory);
+        directoryState = 'ok';
+      } catch (e) {
+        directoryState = 'offline';
+      }
+      if (isModalOpen('profile-modal') && !activeUser) renderAuthView();
+    }
+
+    // ==========================================
+    // 3. PROFILS : connexion, création, synchronisation
+    // ==========================================
+    function sanitizeSession(raw) {
+      if (!raw || typeof raw !== 'object' || !/^[0-9a-f]{2,240}$/.test(raw.id || '') || !isHex(raw.readKey, 64) || !isHex(raw.writeKey, 64)) return null;
+      const name = cleanText(raw.name, 30);
+      if (!name) return null;
+      return {
+        id: raw.id,
+        name,
+        avatar: AVATARS.includes(raw.avatar) ? raw.avatar : '👤',
+        readKey: raw.readKey,
+        writeKey: raw.writeKey,
+        stats: sanitizeStats(raw.stats),
+        vaultTime: cleanText(raw.vaultTime, 40),
+        pushedSig: cleanText(raw.pushedSig, 40)
+      };
+    }
+
+    const saveSession = () => { if (activeUser) writeJson(KEY_SESSION, activeUser); };
+
+    /* ---------- Données locales ↔ données du profil ---------- */
+    function collectLocalData(stats) {
+      return sanitizeData({
+        stats,
+        ytHistory: readJson(KEY_YT_HISTORY, []),
+        ytFavs: readJson(KEY_YT_FAVS, []),
+        ytProgress: readJson(KEY_YT_PROGRESS, {}),
+        movyHistory: readJson(KEY_MOVY_HISTORY, [])
+      });
+    }
+
+    function applyLocalData(data) {
+      writeJson(KEY_YT_HISTORY, data.ytHistory);
+      writeJson(KEY_YT_FAVS, data.ytFavs);
+      writeJson(KEY_YT_PROGRESS, data.ytProgress);
+      writeJson(KEY_MOVY_HISTORY, data.movyHistory);
+    }
+
+    // Réunit deux versions (deux appareils, ou invité + profil) sans rien perdre.
+    function mergeData(a, b) {
+      const byRecency = (list, key, max) => {
+        const map = new Map();
+        list.forEach(item => {
+          const k = key(item), previous = map.get(k);
+          if (!previous || item.timestamp > previous.timestamp) map.set(k, item);
+        });
+        return [...map.values()].sort((x, y) => y.timestamp - x.timestamp).slice(0, max);
+      };
+      const favIds = new Set(a.ytFavs.map(x => x.id));
+      const progress = Object.assign({}, b.ytProgress);
+      for (const id in a.ytProgress) if (!progress[id] || a.ytProgress[id].at >= progress[id].at) progress[id] = a.ytProgress[id];
+      const stats = {};
+      for (const game in GAMES) stats[game] = Math.max(a.stats[game], b.stats[game]);
+      return sanitizeData({
+        stats,
+        ytHistory: byRecency([...a.ytHistory, ...b.ytHistory], x => x.id, 60),
+        ytFavs: a.ytFavs.concat(b.ytFavs.filter(x => !favIds.has(x.id))),
+        ytProgress: progress,
+        movyHistory: byRecency([...a.movyHistory, ...b.movyHistory], x => `${x.id}|${x.season}|${x.episode}`, 30)
+      });
+    }
+
+    function parseVault(doc) {
+      let data = null;
+      try { data = JSON.parse(fsObject(doc.fields).data); } catch (e) {}
+      return sanitizeData(data);
+    }
+
+    /* ---------- Synchronisation ---------- */
+    let syncState = 'guest';       // 'guest' | 'synced' | 'saving' | 'offline'
+    let pushTimer = null;
+    let pushing = false;
+
+    // Empreinte courte d'un contenu : sert à savoir si ce qui est ici est déjà dans le cloud.
+    function signature(text) {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+      return text.length + ':' + h;
+    }
+
+    function setSyncState(state) {
+      syncState = state;
+      const labels = {
+        guest: 'Sans profil : données de ce navigateur uniquement',
+        synced: 'Profil synchronisé avec le cloud',
+        saving: 'Enregistrement dans le cloud…',
+        offline: 'Cloud injoignable : enregistré ici, envoi dès que possible'
+      };
+      $('footer-sync-status').textContent = labels[state];
+      $('profile-status-display').textContent = labels[state];
+      document.querySelector('footer .indicator-dot').style.background = state === 'offline' ? 'var(--gold)' : state === 'guest' ? 'var(--text-muted)' : 'var(--green)';
+    }
+
+    function schedulePush(delay = 1200) {
+      if (!activeUser) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushNow, delay);
+    }
+
+    async function pushNow(keepalive) {
+      clearTimeout(pushTimer);
+      const user = activeUser;
+      if (!user || pushing) { if (user) schedulePush(2000); return; }
+      const json = JSON.stringify(collectLocalData(user.stats));
+      if (signature(json) === user.pushedSig) { setSyncState('synced'); return; }
+
+      pushing = true;
+      setSyncState('saving');
+      try {
+        const vault = vaultWrite(user, json);
+        if (user.vaultTime) vault.currentDocument = { updateTime: user.vaultTime };
+        const res = await cloudCommit([ticketWrite(user), vault, boardWrite(user)], keepalive === true);
+        user.vaultTime = (res.writeResults && res.writeResults[1] && res.writeResults[1].updateTime) || '';
+        user.pushedSig = signature(json);
+        if (activeUser === user) { saveSession(); setSyncState('synced'); }
+      } catch (e) {
+        if (activeUser !== user) return;
+        if (e.offline) {
+          setSyncState('offline');
+          schedulePush(30000);
+        } else if (e.code === 'FAILED_PRECONDITION' || e.code === 'ABORTED' || e.status === 409) {
+          // Le profil a été modifié depuis un autre appareil : on réunit les deux versions.
+          pushing = false;
+          await syncFromCloud();
           return;
+        } else if (e.status === 403 || e.status === 404) {
+          // Profil supprimé ou mot de passe changé ailleurs : cette session n'est plus valable.
+          endSession();
+          alert('Ce profil n\'est plus accessible depuis cet appareil. Reconnectez-vous.');
+        } else {
+          setSyncState('offline');
+          schedulePush(60000);
+        }
+      } finally {
+        pushing = false;
+      }
+    }
+
+    // Récupère la version du cloud. Si rien n'a changé ici depuis le dernier envoi, elle
+    // remplace la copie locale ; sinon les deux versions sont réunies puis renvoyées.
+    async function syncFromCloud() {
+      const user = activeUser;
+      if (!user) return;
+      try {
+        const doc = await cloudFetch('/vault/' + user.readKey);
+        if (activeUser !== user) return;
+        const cloud = parseVault(doc);
+        const cloudJson = JSON.stringify(cloud);
+        const local = collectLocalData(user.stats);
+        const clean = signature(JSON.stringify(local)) === user.pushedSig;
+        const result = clean ? cloud : mergeData(local, cloud);
+        user.stats = result.stats;
+        user.vaultTime = doc.updateTime || '';
+        user.pushedSig = signature(cloudJson);
+        applyLocalData(result);
+        saveSession();
+        refreshProfileViews();
+        if (JSON.stringify(result) === cloudJson) setSyncState('synced');
+        else schedulePush(200);
+      } catch (e) {
+        if (activeUser !== user) return;
+        if (e.status === 404) {
+          endSession();
+          alert('Ce profil n\'existe plus ou son mot de passe a changé. Reconnectez-vous.');
+        } else {
+          setSyncState('offline');
+          schedulePush(30000);
         }
       }
-      activeUser = null;
+    }
+
+    function refreshProfileViews() {
       updateNavProfileUI();
       renderContinueWatchingShelf();
+      if (isModalOpen('profile-modal')) activeUser ? renderProfileView() : renderAuthView();
+    }
+
+    /* ---------- Ouverture / fermeture de session ---------- */
+    function startSession(profile, keys, cloudData, vaultTime) {
+      // Ce qui a été fait ici sans profil (owner vide) est repris ; les restes d'un autre profil non.
+      const owner = readText(KEY_OWNER);
+      const guestScores = sanitizeStats(readJson(KEY_GUEST_SCORES, {}));
+      const data = owner ? cloudData : mergeData(cloudData, collectLocalData(guestScores));
+
+      activeUser = {
+        id: profile.id, name: profile.name, avatar: profile.avatar, readKey: keys.readKey, writeKey: keys.writeKey,
+        stats: data.stats, vaultTime: vaultTime || '', pushedSig: signature(JSON.stringify(cloudData))
+      };
+      applyLocalData(data);
+      try { localStorage.setItem(KEY_OWNER, profile.id); localStorage.setItem(KEY_LAST, profile.id); } catch (e) {}
+      removeKeys(KEY_GUEST_SCORES);
+      saveSession();
+      setSyncState('synced');
+      refreshProfileViews();
+      if (signature(JSON.stringify(data)) !== activeUser.pushedSig) schedulePush(200);
+    }
+
+    function endSession() {
+      clearTimeout(pushTimer);
+      activeUser = null;
+      // Les données du profil sont dans le cloud : on ne laisse rien sur un poste partagé.
+      removeKeys(KEY_SESSION, KEY_OWNER, ...SYNC_KEYS);
+      setSyncState('guest');
+      refreshProfileViews();
+    }
+
+    async function resumeSession() {
+      // Ménage des anciennes clés qui ne servent plus.
+      removeKeys('tv_sport_history', 'hub_active_user_v1', 'hub_global_watch_v1', 'hub_leaderboard_v1');
+
+      activeUser = sanitizeSession(readJson(KEY_SESSION, null));
+      if (!activeUser) {
+        // Des données rattachées à un profil sans session ouverte : on les retire.
+        if (readText(KEY_OWNER)) removeKeys(KEY_OWNER, ...SYNC_KEYS);
+        removeKeys(KEY_SESSION);
+        setSyncState('guest');
+        refreshProfileViews();
+        return;
+      }
+      if (readText(KEY_OWNER) !== activeUser.id) {
+        removeKeys(...SYNC_KEYS);
+        try { localStorage.setItem(KEY_OWNER, activeUser.id); } catch (e) {}
+      }
+      setSyncState('saving');
+      refreshProfileViews();
+      await syncFromCloud();
     }
 
     function updateNavProfileUI() {
-      const btn = document.getElementById('profile-nav-btn');
-      const nameEl = document.getElementById('nav-profile-name');
-      const avatarEl = document.getElementById('nav-avatar-icon');
-
-      if (activeUser) {
-        btn.classList.add('nav-profile-active');
-        nameEl.textContent = activeUser.username;
-        avatarEl.textContent = activeUser.avatar || '👤';
-      } else {
-        btn.classList.remove('nav-profile-active');
-        nameEl.textContent = 'Connexion';
-        avatarEl.textContent = '👤';
-      }
+      $('profile-nav-btn').classList.toggle('nav-profile-active', !!activeUser);
+      $('nav-profile-name').textContent = activeUser ? activeUser.name : 'Connexion';
+      $('nav-avatar-icon').textContent = activeUser ? activeUser.avatar : '👤';
     }
 
-    // Register Profile
+    // Le chiffrement du navigateur n'existe que sur une page sécurisée (https ou localhost).
+    function cryptoReady() {
+      if (window.crypto && crypto.subtle) return true;
+      alert('Les profils ne fonctionnent que sur l\'adresse sécurisée (https) du hub.');
+      return false;
+    }
+
+    function authBusy(form, busy, label) {
+      const button = form.querySelector('button[type=submit]');
+      if (busy) { button.dataset.label = button.textContent; button.textContent = label; }
+      else if (button.dataset.label) button.textContent = button.dataset.label;
+      button.disabled = busy;
+    }
+
+    const CLOUD_DOWN = 'Impossible de joindre le serveur des profils sur ce réseau. Le hub reste utilisable sans profil ; réessayez plus tard.';
+
+    /* ---------- Création d'un profil ---------- */
+    async function createCloudProfile(name, avatar, password, initialData) {
+      const id = profileId(name);
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const keys = await deriveKeys(password, salt);
+      const user = { id, name, avatar, readKey: keys.readKey, writeKey: keys.writeKey, stats: initialData.stats };
+      const json = JSON.stringify(initialData);
+      const res = await cloudCommit([
+        {
+          update: { name: docName('profiles', id), fields: fsFields({ name, nameKey: name.toLowerCase(), avatar, salt }) },
+          updateTransforms: serverTime('createdAt'),
+          currentDocument: { exists: false }
+        },
+        { update: { name: docName('keys', id), fields: fsFields({ writeHash: await sha256Hex(keys.writeKey) }) }, currentDocument: { exists: false } },
+        ticketWrite(user),
+        vaultWrite(user, json),
+        boardWrite(user)
+      ]);
+      const profile = { id, name, avatar, salt };
+      directory = sanitizeDirectory(directory.concat(profile));
+      writeJson(KEY_DIRECTORY, directory);
+      return { profile, keys, vaultTime: (res.writeResults && res.writeResults[3] && res.writeResults[3].updateTime) || '' };
+    }
+
     async function handleRegister(e) {
       e.preventDefault();
-      const username = document.getElementById('reg-username').value.trim();
-      const avatar = document.getElementById('reg-avatar').value;
-      const pass = document.getElementById('reg-password').value;
+      const form = $('register-form');
+      const name = cleanText($('reg-username').value, 30);
+      const password = $('reg-password').value;
+      const avatar = AVATARS.includes($('reg-avatar').value) ? $('reg-avatar').value : '👤';
+      if (!name || !password || !cryptoReady()) return;
 
-      if (!username || !pass) return;
-
-      const users = getUsers();
-      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        alert('Ce nom de profil existe déjà.');
-        return;
-      }
-
-      const passHash = await hashPassword(pass);
-      const newUser = {
-        username,
-        avatar,
-        passwordHash: passHash,
-        createdAt: new Date().toISOString(),
-        stats: {
-          tetris: 0,
-          2048: 0,
-          surfMaps: 0,
-          bhop: 0
-        },
-        history: {
-          movy: [],
-          yt: []
+      authBusy(form, true, 'Création…');
+      try {
+        // Le pseudo est-il déjà pris ? (les règles du cloud l'interdisent de toute façon)
+        const taken = await cloudFetch('/profiles/' + profileId(name)).then(() => true, err => { if (err.status === 404) return false; throw err; });
+        if (taken) {
+          alert('Ce nom de profil existe déjà. Choisissez-le dans la liste « Se connecter ».');
+          loadDirectory();
+          return;
         }
-      };
-
-      users.push(newUser);
-      saveUsers(users);
-
-      activeUser = newUser;
-      localStorage.setItem(STORAGE_KEY_ACTIVE, username);
-      updateNavProfileUI();
-      renderProfileView();
-      renderContinueWatchingShelf();
-      closeProfileModal();
+        const empty = sanitizeData(null);
+        const created = await createCloudProfile(name, avatar, password, empty);
+        form.reset();
+        startSession(created.profile, created.keys, empty, created.vaultTime);
+        closeProfileModal();
+      } catch (err) {
+        if (err.offline) alert(CLOUD_DOWN);
+        else alert('La création du profil a été refusée. Essayez un autre nom.');
+      } finally {
+        authBusy(form, false);
+      }
     }
 
-    // Login Profile (Automatically applies all user data & progression)
+    /* ---------- Connexion : on choisit son profil dans la liste, puis le mot de passe ---------- */
+    // Anciens profils créés avant le cloud sur ce navigateur : ils restent proposés dans la
+    // liste et sont transférés dans le cloud (avec leurs scores) à leur prochaine connexion.
+    function legacyUsers() {
+      const known = new Set(directory.map(p => p.id));
+      const seen = new Set();
+      return (readJson(KEY_LEGACY_USERS, []) || []).map(u => {
+        const name = cleanText(u && u.username, 30);
+        if (!name || !isHex(u.passwordHash, 64)) return null;
+        const id = profileId(name);
+        if (known.has(id) || seen.has(id)) return null;
+        seen.add(id);
+        return { id, name, avatar: AVATARS.includes(u.avatar) ? u.avatar : '👤', raw: u };
+      }).filter(Boolean);
+    }
+
+    async function checkLegacyPassword(raw, password) {
+      if (raw.passwordAlgo === 'pbkdf2' && isHex(raw.passwordSalt, 32)) {
+        const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(raw.passwordSalt), iterations: PBKDF2_ITERATIONS }, material, 256);
+        return toHex(bits) === raw.passwordHash;
+      }
+      return (await sha256Hex(password)) === raw.passwordHash;
+    }
+
+    function legacyData(raw) {
+      const history = raw.history && typeof raw.history === 'object' ? raw.history : {};
+      return sanitizeData({ stats: raw.stats, ytHistory: history.yt, movyHistory: history.movy });
+    }
+
+    function dropLegacyUser(id) {
+      const rest = (readJson(KEY_LEGACY_USERS, []) || []).filter(u => !u || profileId(cleanText(u.username, 30)) !== id);
+      if (rest.length) writeJson(KEY_LEGACY_USERS, rest);
+      else removeKeys(KEY_LEGACY_USERS);
+    }
+
+    function fillLoginSelect() {
+      const select = $('login-profile-select');
+      const previous = select.value;
+      const options = [
+        ...directory.map(p => el('option', { value: 'cloud:' + p.id, text: `${p.avatar} ${p.name}` })),
+        ...legacyUsers().map(u => el('option', { value: 'legacy:' + u.id, text: `${u.avatar} ${u.name}` }))
+      ];
+      select.replaceChildren(...options);
+
+      // On présélectionne le dernier profil utilisé ici : il ne reste qu'à taper le mot de passe.
+      const last = readText(KEY_LAST);
+      const wanted = [previous, 'cloud:' + last, 'legacy:' + last].find(v => v && options.some(o => o.value === v));
+      if (wanted) select.value = wanted;
+      return options.length;
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
-      const username = document.getElementById('login-profile-select').value;
-      const pass = document.getElementById('login-password').value;
+      const form = $('login-form');
+      const choice = $('login-profile-select').value;
+      const password = $('login-password').value;
+      if (!choice || !password || !cryptoReady()) return;
+      const id = choice.slice(choice.indexOf(':') + 1);
 
-      const users = getUsers();
-      const user = users.find(u => u.username === username);
+      authBusy(form, true, 'Connexion…');
+      try {
+        if (choice.startsWith('legacy:')) {
+          const legacy = legacyUsers().find(u => u.id === id);
+          if (!legacy) return;
+          if (!(await checkLegacyPassword(legacy.raw, password))) return wrongPassword();
+          const data = legacyData(legacy.raw);
+          const created = await createCloudProfile(legacy.name, legacy.avatar, password, data);
+          dropLegacyUser(id);
+          startSession(created.profile, created.keys, data, created.vaultTime);
+        } else {
+          const profile = directory.find(p => p.id === id);
+          if (!profile) return;
+          const keys = await deriveKeys(password, profile.salt);
+          let doc;
+          try { doc = await cloudFetch('/vault/' + keys.readKey); }
+          catch (err) { if (err.status === 404) return wrongPassword(); throw err; }
+          startSession(profile, keys, parseVault(doc), doc.updateTime);
+        }
+        $('login-password').value = '';
+        closeProfileModal();
+      } catch (err) {
+        if (err.offline) alert(CLOUD_DOWN);
+        else if (err.status === 409 || err.code === 'ALREADY_EXISTS') { alert('Ce nom de profil existe déjà dans le cloud avec un autre mot de passe.'); loadDirectory(); }
+        else alert('Connexion impossible pour le moment. Réessayez dans un instant.');
+      } finally {
+        authBusy(form, false);
+      }
+    }
+
+    function wrongPassword() {
+      alert('Mot de passe incorrect.');
+      $('login-password').select();
+    }
+
+    async function handleLogout() {
+      if (activeUser && syncState !== 'synced') {
+        await pushNow();
+        // Se déconnecter efface les données locales du profil : on prévient si tout n'est pas envoyé.
+        if (activeUser && syncState !== 'synced' && !confirm('Vos derniers changements n\'ont pas pu être envoyés dans le cloud (réseau injoignable). Se déconnecter quand même ? Ils seront perdus.')) return;
+      }
+      endSession();
+      renderAuthView();
+    }
+
+    async function deleteProfile() {
+      const user = activeUser;
       if (!user) return;
-
-      const inputHash = await hashPassword(pass);
-      if (inputHash !== user.passwordHash) {
-        alert('Mot de passe incorrect.');
+      if (!confirm(`Supprimer définitivement le profil « ${user.name} », ses scores et son historique, sur tous les appareils ?`)) return;
+      try {
+        await cloudCommit([
+          ticketWrite(user),
+          { delete: docName('vault', user.readKey) },
+          { delete: docName('board', user.id) },
+          { delete: docName('profiles', user.id) },
+          { delete: docName('keys', user.id) }
+        ]);
+      } catch (err) {
+        alert(err.offline ? CLOUD_DOWN : 'La suppression a été refusée. Reconnectez-vous puis réessayez.');
         return;
       }
-
-      // Automatically apply profile and progression
-      activeUser = user;
-      localStorage.setItem(STORAGE_KEY_ACTIVE, username);
-      updateNavProfileUI();
-      renderProfileView();
-      renderContinueWatchingShelf();
-      closeProfileModal();
-    }
-
-    function handleLogout() {
-      activeUser = null;
-      localStorage.removeItem(STORAGE_KEY_ACTIVE);
-      updateNavProfileUI();
+      directory = directory.filter(p => p.id !== user.id);
+      writeJson(KEY_DIRECTORY, directory);
+      boardCache = boardCache.filter(row => row.id !== user.id);
+      endSession();
       renderAuthView();
-      renderContinueWatchingShelf();
     }
 
-    // Modal Profile Navigation
+    /* ---------- Fenêtres (profil, classement) ---------- */
+    let modalReturnFocus = null;
+
+    function showModal(id) {
+      const modal = $(id);
+      modalReturnFocus = document.activeElement;
+      modal.style.display = 'flex';
+      const target = modal.querySelector('form:not([style*="display: none"]) input, form:not([style*="display: none"]) select') || modal.querySelector('.modal-close');
+      if (target) target.focus();
+    }
+
+    function hideModal(id) {
+      const modal = $(id);
+      if (modal.style.display !== 'flex') return;
+      modal.style.display = 'none';
+      if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+      modalReturnFocus = null;
+    }
+
+    const isModalOpen = id => $(id).style.display === 'flex';
+
     function openProfileModal() {
-      if (activeUser) {
-        renderProfileView();
-      } else {
-        renderAuthView();
-      }
-      document.getElementById('profile-modal').style.display = 'flex';
+      if (activeUser) renderProfileView();
+      else { loadDirectory(); renderAuthView(); }
+      showModal('profile-modal');
     }
 
-    function closeProfileModal() {
-      document.getElementById('profile-modal').style.display = 'none';
-    }
+    function closeProfileModal() { hideModal('profile-modal'); }
+
+    let authTab = '';     // onglet choisi par l'utilisateur ('' = automatique)
 
     function renderAuthView() {
-      document.getElementById('auth-view').style.display = 'block';
-      document.getElementById('profile-view').style.display = 'none';
-      document.getElementById('profile-modal-title').textContent = 'Connexion au Profil';
+      $('auth-view').style.display = 'block';
+      $('profile-view').style.display = 'none';
+      $('profile-modal-title').textContent = 'Connexion au profil';
 
-      const users = getUsers();
-      const select = document.getElementById('login-profile-select');
-      select.innerHTML = '';
-      if (users.length === 0) {
-        toggleAuthTab('register');
-      } else {
-        users.forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u.username;
-          opt.textContent = `${u.avatar || '👤'} ${u.username}`;
-          select.appendChild(opt);
-        });
-        toggleAuthTab('login');
-      }
+      const count = fillLoginSelect();
+      const notice = $('auth-notice');
+      if (directoryState === 'offline') notice.textContent = count ? 'Serveur des profils injoignable sur ce réseau : la connexion risque d\'échouer.' : CLOUD_DOWN;
+      else if (directoryState === 'loading' && count === 0) notice.textContent = 'Chargement des profils…';
+      else if (count === 0) notice.textContent = 'Aucun profil pour l\'instant : créez le premier.';
+      else notice.textContent = '';
+      notice.hidden = !notice.textContent;
+      toggleAuthTab(authTab || (count === 0 && directoryState !== 'loading' ? 'register' : 'login'), true);
     }
 
-    function toggleAuthTab(tab) {
-      const loginForm = document.getElementById('login-form');
-      const regForm = document.getElementById('register-form');
-      const loginBtn = document.getElementById('tab-login-btn');
-      const regBtn = document.getElementById('tab-register-btn');
-
-      if (tab === 'login') {
-        loginForm.style.display = 'block';
-        regForm.style.display = 'none';
-        loginBtn.className = 'btn btn-solid';
-        regBtn.className = 'btn btn-subtle';
-      } else {
-        loginForm.style.display = 'none';
-        regForm.style.display = 'block';
-        loginBtn.className = 'btn btn-subtle';
-        regBtn.className = 'btn btn-solid';
-      }
+    function toggleAuthTab(tab, automatic) {
+      if (!automatic) authTab = tab;
+      const login = tab === 'login';
+      $('login-form').style.display = login ? 'block' : 'none';
+      $('register-form').style.display = login ? 'none' : 'block';
+      $('tab-login-btn').className = login ? 'btn btn-solid' : 'btn btn-subtle';
+      $('tab-register-btn').className = login ? 'btn btn-subtle' : 'btn btn-solid';
     }
 
     function renderProfileView() {
-      document.getElementById('auth-view').style.display = 'none';
-      const profView = document.getElementById('profile-view');
-      profView.style.display = 'flex';
-      document.getElementById('profile-modal-title').textContent = 'Mon Profil Joueur & Média';
+      if (!activeUser) return renderAuthView();
+      $('auth-view').style.display = 'none';
+      $('profile-view').style.display = 'flex';
+      $('profile-modal-title').textContent = 'Mon profil';
+      $('profile-name-display').textContent = activeUser.name;
+      $('profile-avatar-display').textContent = activeUser.avatar;
 
-      document.getElementById('profile-name-display').textContent = activeUser.username;
-      document.getElementById('profile-avatar-display').textContent = activeUser.avatar || '👤';
+      const history = getCombinedWatchHistory();
+      $('stat-tetris').textContent = activeUser.stats.tetris.toLocaleString('fr-FR');
+      $('stat-2048').textContent = activeUser.stats['2048'].toLocaleString('fr-FR');
+      $('stat-bhop').textContent = activeUser.stats.bhop.toLocaleString('fr-FR');
+      $('stat-videos').textContent = history.length;
 
-      const stats = activeUser.stats || {};
-      document.getElementById('stat-tetris').textContent = stats.tetris || 0;
-      document.getElementById('stat-2048').textContent = stats['2048'] || 0;
-      document.getElementById('stat-surf').textContent = stats.surfMaps || 0;
-      document.getElementById('stat-bhop').textContent = stats.bhop || 0;
-
-      // Populate Recent Watch History in Modal
-      const historyListEl = document.getElementById('modal-watch-history-list');
-      if (historyListEl) {
-        const hist = getCombinedWatchHistory();
-        if (hist.length === 0) {
-          historyListEl.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:8px 0;">Aucun média visionné pour le moment.</div>';
-        } else {
-          historyListEl.innerHTML = '';
-          hist.slice(0, 5).forEach(item => {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:6px 8px; background:var(--surface-elevated); border-radius:6px; border:1px solid var(--border);';
-            row.innerHTML = `
-              <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-                <span class="continue-badge ${item.media === 'movy' ? 'badge-movy' : 'badge-yt'}">${item.badge}</span>
-                <span style="font-size:0.78rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">${escapeHtml(item.title)}</span>
-              </div>
-              <button class="btn btn-subtle" style="font-size:0.7rem; padding:3px 8px;" onclick="resumeMediaItem('${item.media}', ${JSON.stringify(item).replace(/"/g, '&quot;')})">Reprendre ↗</button>
-            `;
-            historyListEl.appendChild(row);
-          });
-        }
+      const list = $('modal-watch-history-list');
+      if (history.length === 0) {
+        list.replaceChildren(el('div', { style: 'font-size:0.75rem; color:var(--text-muted); padding:8px 0;', text: 'Aucun média visionné pour le moment.' }));
+        return;
       }
+      list.replaceChildren(...history.slice(0, 5).map(item => el('div', { class: 'history-row' },
+        el('div', { class: 'history-row-main' },
+          el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
+          el('span', { class: 'history-row-title', text: item.title })),
+        el('button', { class: 'btn btn-subtle', style: 'font-size:0.7rem; padding:3px 8px; flex:none;', onclick: () => resumeMediaItem(item), text: 'Reprendre ↗' })
+      )));
     }
 
     // ==========================================
-    // 2. WATCH PROGRESS & HISTORY (Movy, YT)
+    // 4. HISTORIQUE DE VISIONNAGE (Movy, YouTube)
     // ==========================================
-    function recordWatchProgress(media, item) {
-      if (!item || media === 'zlive' || media === 'live' || media === 'tv') return;
-
-      if (activeUser) {
-        if (!activeUser.history) activeUser.history = {};
-        if (!activeUser.history[media]) activeUser.history[media] = [];
-
-        if (media === 'movy') {
-          activeUser.history.movy = activeUser.history.movy.filter(x => !(x.id === item.id && x.season === item.season && x.episode === item.episode));
-          activeUser.history.movy.unshift(item);
-          activeUser.history.movy = activeUser.history.movy.slice(0, 30);
-        } else if (media === 'yt') {
-          activeUser.history.yt = activeUser.history.yt.filter(x => x.id !== item.id);
-          activeUser.history.yt.unshift(item);
-          activeUser.history.yt = activeUser.history.yt.slice(0, 30);
-        }
-
-        const users = getUsers();
-        const idx = users.findIndex(u => u.username === activeUser.username);
-        if (idx !== -1) {
-          users[idx] = activeUser;
-          saveUsers(users);
-        }
-      }
-
-      // Also persist to global fallback
-      try {
-        let globalHist = JSON.parse(localStorage.getItem('hub_global_watch_v1') || '{}');
-        if (!globalHist[media]) globalHist[media] = [];
-        if (media === 'movy') {
-          globalHist.movy = globalHist.movy.filter(x => !(x.id === item.id && x.season === item.season && x.episode === item.episode));
-          globalHist.movy.unshift(item);
-          globalHist.movy = globalHist.movy.slice(0, 30);
-        } else if (media === 'yt') {
-          globalHist.yt = globalHist.yt.filter(x => x.id !== item.id);
-          globalHist.yt.unshift(item);
-          globalHist.yt = globalHist.yt.slice(0, 30);
-        }
-        localStorage.setItem('hub_global_watch_v1', JSON.stringify(globalHist));
-      } catch (e) {}
-
-      renderContinueWatchingShelf();
-      if (document.getElementById('profile-modal').style.display === 'flex' && activeUser) {
-        renderProfileView();
-      }
-    }
-
+    // Les applications tiennent elles-mêmes leur historique dans le navigateur ; le hub
+    // l'affiche et, si un profil est connecté, l'envoie dans le cloud.
     function getCombinedWatchHistory() {
-      let movyList = [];
-      let ytList = [];
-      if (activeUser && activeUser.history) {
-        movyList = activeUser.history.movy || [];
-        ytList = activeUser.history.yt || [];
-        } else {
-        try {
-          const g = JSON.parse(localStorage.getItem('hub_global_watch_v1') || '{}');
-          movyList = g.movy || [];
-          ytList = g.yt || [];
-          } catch (e) {}
-      }
-
-      const combined = [
-        ...movyList.map(x => ({ ...x, media: 'movy', badge: x.type === 'tv' ? `S${x.season}:E${x.episode}` : 'Film' })),
-        ...ytList.map(x => ({ ...x, media: 'yt', badge: 'YouTube' }))
-      ];
-
-      combined.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-      return combined;
+      const yt = sanitizeList(readJson(KEY_YT_HISTORY, []), sanitizeYtItem, 60);
+      const movy = sanitizeList(readJson(KEY_MOVY_HISTORY, []), sanitizeMovyItem, 30);
+      return [
+        ...movy.map(x => Object.assign({}, x, { media: 'movy', badge: x.type === 'tv' ? `S${x.season}:E${x.episode}` : 'Film' })),
+        ...yt.map(x => Object.assign({}, x, { media: 'yt', badge: 'YouTube' }))
+      ].sort((a, b) => b.timestamp - a.timestamp);
     }
 
     function renderContinueWatchingShelf() {
-      const shelf = document.getElementById('continue-shelf');
-      const grid = document.getElementById('continue-grid');
-      if (!shelf || !grid) return;
-
+      const shelf = $('continue-shelf');
+      const grid = $('continue-grid');
       const history = getCombinedWatchHistory();
-      if (history.length === 0) {
-        shelf.style.display = 'none';
-        return;
-      }
+      shelf.style.display = history.length ? 'block' : 'none';
 
-      shelf.style.display = 'block';
-      grid.innerHTML = '';
-
-      history.slice(0, 8).forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'continue-item-card';
-
-        let thumbHtml = '';
-        if (item.media === 'movy') {
-          thumbHtml = `<img src="${item.poster || 'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23333\'><rect width=\'24\' height=\'24\'/></svg>'}" alt="">`;
-        } else if (item.media === 'yt') {
-          thumbHtml = `<img src="${item.thumb || 'https://i.ytimg.com/vi/' + item.id + '/hqdefault.jpg'}" alt="">`;
-        } else {
-          thumbHtml = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#10b981;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.93 4.93a10 10 0 0 1 14.14 0"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 14v8"/></svg></div>`;
-        }
-
-        let subtitle = '';
-        if (item.media === 'movy') {
-          subtitle = item.type === 'tv' ? `Movy • Saison ${item.season} Épisode ${item.episode}` : 'Movy • Film HD';
-        } else if (item.media === 'yt') {
-          subtitle = `YouTube • ${item.uploader || 'Vidéo'}`;
-        }
-
-        card.innerHTML = `
-          <div class="continue-thumb-wrap">
-            ${thumbHtml}
-          </div>
-          <div class="continue-item-meta">
-            <div class="continue-item-title">${escapeHtml(item.title)}</div>
-            <div class="continue-item-subtitle">
-              <span class="continue-badge ${item.media === 'movy' ? 'badge-movy' : 'badge-yt'}">${item.badge}</span>
-              <span>${item.date || ''}</span>
-            </div>
-          </div>
-          <div class="continue-play-icon" title="Reprendre la lecture">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          </div>
-        `;
-
-        card.onclick = () => resumeMediaItem(item.media, item);
-        grid.appendChild(card);
-      });
+      grid.replaceChildren(...history.slice(0, 8).map(item => {
+        const image = item.media === 'movy' ? item.poster : item.thumb;
+        const open = () => resumeMediaItem(item);
+        return el('div', {
+          class: 'continue-item-card', role: 'button', tabindex: '0', 'aria-label': `Reprendre : ${item.title}`,
+          onclick: open,
+          onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }
+        },
+          el('div', { class: 'continue-thumb-wrap' },
+            image ? el('img', { src: image, alt: '', loading: 'lazy', onerror: e => e.target.remove() }) : null),
+          el('div', { class: 'continue-item-meta' },
+            el('div', { class: 'continue-item-title', text: item.title }),
+            el('div', { class: 'continue-item-subtitle' },
+              el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
+              el('span', { text: item.date }))),
+          el('div', { class: 'continue-play-icon', 'aria-hidden': 'true', text: '▶' })
+        );
+      }));
     }
 
-    function resumeMediaItem(media, item) {
-      if (media === 'movy') {
-        const url = `https://mohamedguell.github.io/movy/?id=${item.id}&type=${item.type || 'movie'}&season=${item.season || 1}&episode=${item.episode || 1}`;
-        openInHub(url, item.title || 'Movy Streaming');
-      } else if (media === 'yt') {
-        const url = `./yt/?v=${encodeURIComponent(item.id)}`;
-        openInHub(url, item.title || 'YouTube Sans Pub');
-      } else if (media === 'zlive') {
-        openInHub(item.url || './live/', item.title || 'Direct TV & Sport');
+    function resumeMediaItem(item) {
+      if (item.media === 'movy') {
+        const query = new URLSearchParams({ id: item.id, type: item.type, season: item.season || 1, episode: item.episode || 1 });
+        openInHub(`https://mohamedguell.github.io/movy/?${query}`, item.title);
+      } else if (item.media === 'yt') {
+        openInHub(`./yt/?v=${encodeURIComponent(item.id)}`, item.title);
       }
     }
 
-    function clearWatchHistory(notifyChildren = true) {
-      if (notifyChildren && !confirm('Voulez-vous réinitialiser votre progression et historique de visionnage ?')) return;
-
-      if (activeUser) {
-        activeUser.history = { movy: [], yt: [] };
-        const users = getUsers();
-        const idx = users.findIndex(u => u.username === activeUser.username);
-        if (idx !== -1) {
-          users[idx] = activeUser;
-          saveUsers(users);
-        }
-      }
-
-      localStorage.removeItem('hub_global_watch_v1');
-      localStorage.removeItem('movy_history_v1');
-      localStorage.removeItem('yt_history_v1');
-      localStorage.removeItem('tv_sport_history');
-
+    function onAppDataChanged() {
       renderContinueWatchingShelf();
-      if (document.getElementById('profile-modal').style.display === 'flex' && activeUser) {
-        renderProfileView();
-      }
+      if (isModalOpen('profile-modal') && activeUser) renderProfileView();
+      schedulePush();
     }
 
-    function launchZLive(external = false) {
-      if (external) {
-        window.open('./live/', '_blank', 'noopener,noreferrer');
-      } else {
-        openInHub('./live/', 'Direct TV & Sport');
-      }
+    function clearWatchHistory(askFirst = true) {
+      if (askFirst && !confirm('Voulez-vous réinitialiser votre progression et votre historique de visionnage ?')) return;
+      removeKeys(KEY_YT_HISTORY, KEY_YT_PROGRESS, KEY_MOVY_HISTORY);
+      onAppDataChanged();
     }
 
-    // Window message listener for iframes (Movy & YouTube)
-    window.addEventListener('message', (event) => {
-      if (event.data && event.data.type === 'HUB_RECORD_WATCH') {
-        recordWatchProgress(event.data.media, event.data.item);
-      }
-      if (event.data && event.data.type === 'HUB_RECORD_SCORE') {
-        recordGameScore(event.data.game, event.data.score, event.data.meta);
-      }
-      if (event.data && event.data.type === 'HUB_HISTORY_CLEARED') {
-        clearWatchHistory(false);
-      }
+    // Messages envoyés par l'application ouverte dans le visualiseur (lecteur YouTube, Movy).
+    // On n'écoute que la page du hub affichée dans ce cadre : un site tiers intégré plus
+    // profondément (lecteur vidéo, émulateur, publicité…) ne peut rien déclencher ici.
+    window.addEventListener('message', event => {
+      const frame = $('viewer-frame');
+      if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+
+      if (data.type === 'HUB_RECORD_WATCH' || data.type === 'HUB_HISTORY_CLEARED') onAppDataChanged();
+      else if (data.type === 'HUB_RECORD_SCORE') recordGameScore(data.game, data.score);
+    });
+
+    // Une application du hub ouverte dans un autre onglet a modifié ses données.
+    window.addEventListener('storage', event => {
+      if (SYNC_KEYS.includes(event.key)) onAppDataChanged();
+      else if (event.key === KEY_SESSION) location.reload();     // connexion / déconnexion dans un autre onglet
     });
 
     // ==========================================
-    // 3. RECORD GAME SCORE / LEADERBOARD
+    // 5. SCORES & CLASSEMENT
     // ==========================================
-    window.recordGameScore = function(game, score, meta = {}) {
-      const playerName = activeUser ? activeUser.username : 'Invité';
-      const lb = getLeaderboard();
-      if (!lb[game]) lb[game] = [];
+    // Appelé directement par les jeux hébergés dans le hub (window.parent.recordGameScore).
+    function recordGameScore(game, rawScore) {
+      if (!Object.prototype.hasOwnProperty.call(GAMES, game)) return;
+      const score = clampInt(rawScore, 0, 1e12, 0);
+      if (score <= 0) return;
 
-      lb[game].push({
-        player: playerName,
-        avatar: activeUser?.avatar || '👤',
-        score: score,
-        date: new Date().toLocaleDateString('fr-FR'),
-        meta: meta
-      });
-
-      // Sort descending
-      lb[game].sort((a, b) => b.score - a.score);
-      lb[game] = lb[game].slice(0, 50); // Keep top 50
-      saveLeaderboard(lb);
-
-      // Update active user personal best
       if (activeUser) {
-        if (!activeUser.stats) activeUser.stats = {};
-        if (!activeUser.stats[game] || score > activeUser.stats[game]) {
-          activeUser.stats[game] = score;
-          const users = getUsers();
-          const idx = users.findIndex(u => u.username === activeUser.username);
-          if (idx !== -1) {
-            users[idx] = activeUser;
-            saveUsers(users);
-          }
-        }
+        if (score <= activeUser.stats[game]) return;
+        activeUser.stats[game] = score;
+        saveSession();
+        schedulePush();
+      } else {
+        const guest = sanitizeStats(readJson(KEY_GUEST_SCORES, {}));
+        if (score <= guest[game]) return;
+        guest[game] = score;
+        writeJson(KEY_GUEST_SCORES, guest);
       }
-    };
+      if (isModalOpen('leaderboard-modal') && activeLbGame === game) renderLeaderboardTable(game);
+      if (isModalOpen('profile-modal') && activeUser) renderProfileView();
+    }
+    window.recordGameScore = recordGameScore;
 
-    // Leaderboard Modal
     let activeLbGame = 'tetris';
+    let boardCache = [];       // [{ id, name, avatar, scores }]
+
+    function sanitizeBoard(list) {
+      return (Array.isArray(list) ? list : []).map(row => {
+        const name = cleanText(row && row.name, 30);
+        if (!name || !/^[0-9a-f]{2,240}$/.test(row.id || '')) return null;
+        return { id: row.id, name, avatar: AVATARS.includes(row.avatar) ? row.avatar : '👤', scores: sanitizeStats(row.scores) };
+      }).filter(Boolean).slice(0, 300);
+    }
+
+    async function loadBoard() {
+      try {
+        const res = await cloudFetch('/board?pageSize=300');
+        boardCache = sanitizeBoard((res.documents || []).map(doc => Object.assign(fsObject(doc.fields), { id: doc.name.split('/').pop() })));
+        writeJson(KEY_BOARD, boardCache);
+      } catch (e) { /* hors ligne : on garde la dernière copie connue */ }
+      if (isModalOpen('leaderboard-modal')) renderLeaderboardTable(activeLbGame);
+    }
 
     function openLeaderboardModal() {
       switchLbTab(activeLbGame);
-      document.getElementById('leaderboard-modal').style.display = 'flex';
+      showModal('leaderboard-modal');
+      loadBoard();
     }
 
-    function closeLeaderboardModal() {
-      document.getElementById('leaderboard-modal').style.display = 'none';
-    }
+    function closeLeaderboardModal() { hideModal('leaderboard-modal'); }
 
-    function switchLbTab(game, btn) {
+    function switchLbTab(game) {
       activeLbGame = game;
-      document.querySelectorAll('.lb-tab').forEach(b => {
-        b.classList.toggle('active', b.textContent.toLowerCase().includes(game));
+      document.querySelectorAll('.lb-tab').forEach(tab => {
+        const on = tab.dataset.game === game;
+        tab.classList.toggle('active', on);
+        tab.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       renderLeaderboardTable(game);
     }
 
-    function renderLeaderboardTable(game) {
-      const container = document.getElementById('lb-table-container');
-      const lb = getLeaderboard();
-      const records = lb[game] || [];
+    function leaderboardRows(game) {
+      // Classement du cloud, complété par ce qui vient d'être fait ici (pas encore envoyé).
+      const rows = boardCache.filter(row => !activeUser || row.id !== activeUser.id).map(row => ({ name: row.name, avatar: row.avatar, score: row.scores[game], me: false }));
+      if (activeUser) rows.push({ name: activeUser.name, avatar: activeUser.avatar, score: activeUser.stats[game], me: true });
+      else rows.push({ name: 'Invité (ce navigateur)', avatar: '👤', score: sanitizeStats(readJson(KEY_GUEST_SCORES, {}))[game], me: true });
+      return rows.filter(row => row.score > 0).sort((a, b) => b.score - a.score).slice(0, 50);
+    }
 
-      if (records.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding: 30px; color: var(--text-muted); font-size: 0.85rem;">Aucun score enregistré pour ${game.toUpperCase()}. Lancez une partie pour inaugurer le classement !</div>`;
+    function renderLeaderboardTable(game) {
+      const container = $('lb-table-container');
+      const rows = leaderboardRows(game);
+
+      if (rows.length === 0) {
+        container.replaceChildren(el('div', {
+          style: 'text-align:center; padding: 30px; color: var(--text-muted); font-size: 0.85rem;',
+          text: `Aucun score enregistré pour ${GAMES[game]}. Lancez une partie pour inaugurer le classement !`
+        }));
         return;
       }
 
-      let html = `
-        <table class="lb-table">
-          <thead>
-            <tr>
-              <th style="width: 40px;">Rang</th>
-              <th>Joueur</th>
-              <th>Score / Record</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      records.forEach((r, idx) => {
-        let badge = `#${idx + 1}`;
-        if (idx === 0) badge = '🥇';
-        else if (idx === 1) badge = '🥈';
-        else if (idx === 2) badge = '🥉';
-
-        html += `
-          <tr>
-            <td style="font-weight: 700; color: ${idx < 3 ? 'var(--text)' : 'var(--text-muted)'};">${badge}</td>
-            <td><span style="margin-right: 6px;">${r.avatar || '👤'}</span> <b>${escapeHtml(r.player)}</b></td>
-            <td style="font-weight: 600; color: #fff;">${r.score.toLocaleString()}</td>
-            <td style="color: var(--text-muted); font-size: 0.78rem;">${r.date}</td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody></table>`;
-      container.innerHTML = html;
+      const medals = ['🥇', '🥈', '🥉'];
+      const unit = game === 'bhop' ? ' u/s' : '';
+      container.replaceChildren(el('table', { class: 'lb-table' },
+        el('thead', null, el('tr', null,
+          el('th', { style: 'width: 40px;', text: 'Rang' }),
+          el('th', { text: 'Joueur' }),
+          el('th', { text: game === 'bhop' ? 'Vitesse max' : 'Meilleur score' }))),
+        el('tbody', null, ...rows.map((r, i) => el('tr', null,
+          el('td', { style: `font-weight: 700; color: ${i < 3 ? 'var(--text)' : 'var(--text-muted)'};`, text: medals[i] || `#${i + 1}` }),
+          el('td', null, el('span', { style: 'margin-right: 6px;', text: r.avatar }), r.me ? el('b', { text: r.name }) : r.name),
+          el('td', { style: 'font-weight: 600; color: #fff;', text: r.score.toLocaleString('fr-FR') + unit }))))
+      ));
     }
 
     // ==========================================
-    // 3. GOOGLE DRIVE BACKUP & RESTORE
+    // 6. CATALOGUE : CATÉGORIES & RECHERCHE
     // ==========================================
-    function exportToGoogleDrive() {
-      const fullBackup = {
-        app: 'Hub-MohamedGuell',
-        version: '1.0',
-        exportedAt: new Date().toISOString(),
-        users: getUsers(),
-        leaderboard: getLeaderboard()
-      };
+    let activeCategory = 'all';
+    let filterText = '';
 
-      const jsonStr = JSON.stringify(fullBackup, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const filename = `hub_save_backup_${new Date().toISOString().substring(0, 10)}.json`;
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+    // « tele » doit trouver « télé » : on compare sans accents ni majuscules.
+    const normalize = text => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-      // Also provide a direct link to open Google Drive for upload
-      setTimeout(() => {
-        const toDrive = confirm("Fichier de sauvegarde exporté avec succès !\n\nSouhaitez-vous ouvrir Google Drive dans un nouvel onglet pour y déposer ce fichier et le conserver en sécurité ?");
-        if (toDrive) {
-          window.open('https://drive.google.com/drive/my-drive', '_blank');
-        }
-      }, 500);
-    }
-
-    function importSaveFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const data = JSON.parse(evt.target.result);
-          if (data.users && Array.isArray(data.users)) {
-            saveUsers(data.users);
-          }
-          if (data.leaderboard && typeof data.leaderboard === 'object') {
-            saveLeaderboard(data.leaderboard);
-          }
-          alert("Sauvegarde restaurée avec succès ! Tous vos profils, scores et records sont à jour.");
-          
-    if (document.getElementById('profile-modal').style.display === 'flex') {
-            renderProfileView();
-          }
-        } catch (err) {
-          alert("Erreur lors de la lecture du fichier de sauvegarde : format JSON invalide.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // ==========================================
-    // 4. VIEWER & CATEGORIES
-    // ==========================================
-    function setCategory(cat, element) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      element.classList.add('active');
-
-      const cards = document.querySelectorAll('.app-card');
-      cards.forEach(card => {
-        if (cat === 'all' || card.getAttribute('data-category') === cat) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
+    function indexCards() {
+      document.querySelectorAll('.app-card').forEach(card => {
+        card.dataset.search = normalize((card.dataset.keywords || '') + ' ' + card.textContent);
       });
     }
 
-    function onFilterInput(val) {
-      val = val.toLowerCase().trim();
-      const cards = document.querySelectorAll('.app-card');
-      cards.forEach(card => {
-        const text = (card.getAttribute('data-keywords') || '') + ' ' + card.innerText.toLowerCase();
-        if (!val || text.includes(val)) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
+    function applyFilters() {
+      let shown = 0;
+      document.querySelectorAll('.app-card').forEach(card => {
+        const inCategory = activeCategory === 'all'
+          || (activeCategory === 'local' ? card.dataset.net === 'local' : card.dataset.category === activeCategory);
+        const show = inCategory && (!filterText || card.dataset.search.includes(filterText));
+        card.style.display = show ? 'flex' : 'none';
+        if (show) shown++;
       });
+      $('cards-empty').hidden = shown > 0;
     }
 
+    function setCategory(category, button) {
+      activeCategory = category;
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        const on = tab === button;
+        tab.classList.toggle('active', on);
+        tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      applyFilters();
+    }
+
+    function onFilterInput(value) {
+      filterText = normalize(value).trim();
+      applyFilters();
+    }
+
+    function resetFilters() {
+      $('filter-input').value = '';
+      filterText = '';
+      setCategory('all', document.querySelector('.tab-btn'));
+    }
+
+    // ==========================================
+    // 7. VISUALISEUR D'APPLICATIONS
+    // ==========================================
     // Remplace l'iframe du visualiseur par une neuve : la navigation n'ajoute ainsi aucune
     // entrée à l'historique du navigateur et l'application précédente est libérée de la mémoire.
-    function setViewerFrame(url) {
-      const old = document.getElementById('viewer-frame');
+    function setViewerFrame(url, title) {
+      const old = $('viewer-frame');
       const frame = old.cloneNode(false);
       frame.src = url;
+      frame.title = title || 'Application';
       old.replaceWith(frame);
+      return frame;
     }
 
     function openInHub(url, title) {
       currentViewerUrl = url;
-      document.getElementById('viewer-header-title').textContent = title;
-      setViewerFrame(url);
-      const modal = document.getElementById('viewer-modal');
-      modal.style.display = 'flex';
+      $('viewer-header-title').textContent = title;
+      $('viewer-modal').style.display = 'flex';
       document.body.style.overflow = 'hidden';
+      setViewerFrame(url, title).focus();
     }
 
     function closeViewer() {
-      const modal = document.getElementById('viewer-modal');
-      modal.style.display = 'none';
+      if ($('viewer-modal').style.display !== 'flex') return;
+      $('viewer-modal').style.display = 'none';
       setViewerFrame('about:blank');
       document.body.style.overflow = '';
       currentViewerUrl = '';
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
 
     function toggleViewerFullscreen() {
-      const modal = document.getElementById('viewer-modal');
-      if (!document.fullscreenElement) {
-        modal.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) $('viewer-modal').requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     }
 
     function reloadViewerFrame() {
-      if (currentViewerUrl) setViewerFrame(currentViewerUrl);
+      if (currentViewerUrl) setViewerFrame(currentViewerUrl, $('viewer-header-title').textContent);
     }
 
     function openViewerExternal() {
-      if (currentViewerUrl) {
-        window.open(currentViewerUrl, '_blank', 'noopener,noreferrer');
-      }
+      if (currentViewerUrl) window.open(currentViewerUrl, '_blank', 'noopener,noreferrer');
     }
 
     function closeWelcome() {
-      document.getElementById('welcome').hidden = true;
+      $('welcome').hidden = true;
       try { sessionStorage.setItem('hub_welcome_closed', '1'); } catch (e) {}
     }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    // Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
+    // ==========================================
+    // 8. CLAVIER & DÉMARRAGE
+    // ==========================================
+    window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        const viewer = document.getElementById('viewer-modal');
-        if (viewer.style.display === 'flex') closeViewer();
-        const profile = document.getElementById('profile-modal');
-        if (profile.style.display === 'flex') closeProfileModal();
-        const lb = document.getElementById('leaderboard-modal');
-        if (lb.style.display === 'flex') closeLeaderboardModal();
-      } else if (e.key === '/' && document.activeElement !== document.getElementById('filter-input')) {
+        if (isModalOpen('profile-modal')) closeProfileModal();
+        else if (isModalOpen('leaderboard-modal')) closeLeaderboardModal();
+        else closeViewer();
+      } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(input|textarea|select)$/i.test(e.target.tagName || '')) {
         e.preventDefault();
-        const input = document.getElementById('filter-input');
-        input.focus();
-        input.select();
+        $('filter-input').focus();
+        $('filter-input').select();
       }
     });
 
-    // Start
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initUser);
-    } else {
-      initUser();
-    }
+    // Un clic sur le fond assombri ferme la fenêtre.
+    ['profile-modal', 'leaderboard-modal'].forEach(id => {
+      $(id).addEventListener('mousedown', e => { if (e.target.id === id) hideModal(id); });
+    });
+
+    // Envoi de dernière minute si l'onglet se ferme avec des changements en attente.
+    window.addEventListener('pagehide', () => { if (activeUser && syncState !== 'synced') pushNow(true); });
+
+    // Retour sur l'onglet : on récupère ce qui a pu changer depuis un autre appareil.
+    let lastCloudCheck = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !activeUser || pushing || Date.now() - lastCloudCheck < 120000) return;
+      lastCloudCheck = Date.now();
+      syncFromCloud();
+    });
+
+    indexCards();
+    directory = sanitizeDirectory(readJson(KEY_DIRECTORY, []));
+    boardCache = sanitizeBoard(readJson(KEY_BOARD, []));
+    resumeSession();
   </script>
 </body>
 </html>

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#09090b">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Lecteur vidéo du Hub : recherche, tendances, reprise de lecture et liste personnelle.">
   <title>Vidéos · Hub</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='5' width='20' height='14' rx='4' fill='%23ef4444'/><path d='M10 9l5 3-5 3z' fill='white'/></svg>">
   <link rel="preconnect" href="https://www.youtube-nocookie.com">
@@ -18,7 +20,7 @@
       --border-strong: #3f3f46;
       --text: #fafafa;
       --muted: #a1a1aa;
-      --dim: #71717a;
+      --dim: #8f8f99;
       --accent: #ef4444;
       --accent-soft: rgba(239, 68, 68, 0.14);
       --green: #10b981;
@@ -246,7 +248,7 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .card-meta { color: var(--muted); font-size: 0.8rem; }
-    .card-meta button { background: none; border: 0; padding: 0; color: inherit; }
+    .card-meta button { background: none; border: 0; padding: 3px 0; min-height: 24px; color: inherit; text-align: left; }
     .card-meta button:hover { color: var(--text); text-decoration: underline; }
     .card-x {
       position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%;
@@ -1482,11 +1484,11 @@
         return h('article', { class: 'card' },
           h('button', { type: 'button', class: 'card-main', onclick: () => app.play(v, { queue: opts.queue }) },
             h('div', { class: 'thumb' },
-              h('img', { src: thumbUrl(v.id), alt: '', loading: 'lazy', decoding: 'async', onerror: hideBroken }),
+              h('img', { src: thumbUrl(v.id), alt: '', loading: opts.eager ? 'eager' : 'lazy', fetchpriority: opts.first ? 'high' : null, decoding: 'async', onerror: hideBroken }),
               this.badge(v),
               prog ? h('span', { class: 'progress', style: `width:${Math.min(100, Math.round(prog.t / prog.d * 100))}%` }) : null
             ),
-            h('h3', { class: 'card-title', text: v.title || 'Vidéo YouTube', title: v.title || '' })
+            h('h2', { class: 'card-title', text: v.title || 'Vidéo YouTube', title: v.title || '' })
           ),
           meta,
           opts.onRemove ? h('button', { type: 'button', class: 'card-x', title: 'Retirer', 'aria-label': 'Retirer', onclick: () => opts.onRemove(v), text: '✕' }) : null
@@ -1509,7 +1511,7 @@
           return;
         }
         const frag = document.createDocumentFragment();
-        videos.forEach(v => frag.append(this.card(v, { queue: opts.queue || videos, onRemove: opts.onRemove })));
+        videos.forEach((v, i) => frag.append(this.card(v, { queue: opts.queue || videos, onRemove: opts.onRemove, eager: !opts.append && i < 6, first: !opts.append && i === 0 })));
         grid.append(frag);
       },
 
