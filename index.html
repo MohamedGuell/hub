@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="theme-color" content="#09090b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Hub personnel : lecteur vidéo, jeux dans le navigateur et raccourcis vers mes applications.">
   <title>Hub</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'><circle cx='12' cy='12' r='3'/><path d='M3 12h3m12 0h3M12 3v3m0 12v3'/></svg>">
   <style>
@@ -15,7 +17,7 @@
       --border: rgba(255, 255, 255, 0.07);
       --border-hover: rgba(255, 255, 255, 0.16);
       --text: #f4f4f5;
-      --text-muted: #71717a;
+      --text-muted: #8f8f99;
       --text-secondary: #a1a1aa;
       --accent: #ededed;
       --accent-inverse: #09090b;
@@ -952,6 +954,81 @@
       }
     }
 
+    /* ---------- Dépendances réseau, états vides, formulaires, accessibilité ---------- */
+    .card-net {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    .card-net::before {
+      content: '';
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .card-net.local::before { background: var(--green); }
+    .cards-empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--text);
+      text-decoration: underline;
+      cursor: pointer;
+      font: inherit;
+    }
+    .form-hint {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin: -4px 0 12px;
+    }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface-elevated);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .history-row-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .history-row-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .backup-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .backup-box h3 { font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .backup-actions .btn { flex: none; font-size: 0.74rem; padding: 6px 10px; cursor: pointer; margin: 0; }
+    :focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
     /* ---------- Message d'accueil ---------- */
     .welcome {
       max-width: 1240px;
@@ -1034,7 +1111,7 @@
     <div class="header-actions">
       <div class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="filter-input" placeholder="Rechercher..." oninput="onFilterInput(this.value)">
+        <input type="text" id="filter-input" placeholder="Rechercher..." aria-label="Rechercher une application" autocomplete="off" oninput="onFilterInput(this.value)">
         <span class="search-kbd">/</span>
       </div>
 
@@ -1070,11 +1147,12 @@
   <div class="nav-bar">
     <h1 class="page-title">Applications & Médias</h1>
     <div class="categories-tabs">
-      <button class="tab-btn active" onclick="setCategory('all', this)">Tous</button>
-      <button class="tab-btn" onclick="setCategory('video', this)">YouTube</button>
-      <button class="tab-btn" onclick="setCategory('streaming', this)">Streaming</button>
-      <button class="tab-btn" onclick="setCategory('live', this)">Direct TV</button>
-      <button class="tab-btn" onclick="setCategory('games', this)">Jeux</button>
+      <button class="tab-btn active" aria-pressed="true" onclick="setCategory('all', this)">Tous</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('video', this)">YouTube</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('streaming', this)">Streaming</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('live', this)">Direct TV</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('games', this)">Jeux</button>
+      <button class="tab-btn" aria-pressed="false" onclick="setCategory('local', this)" title="Applications entièrement hébergées dans le hub : elles fonctionnent partout où le hub s'ouvre">100 % local</button>
     </div>
   </div>
 
@@ -1085,7 +1163,7 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Reprendre le visionnage</span>
       </div>
-      <button onclick="clearWatchHistory()" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer;">Effacer l'historique</button>
+      <button onclick="clearWatchHistory()" style="background: none; border: none; color: var(--text-secondary); font-size: 0.75rem; cursor: pointer;">Effacer l'historique</button>
     </div>
     <div class="continue-shelf-grid" id="continue-grid"></div>
   </div>
@@ -1095,7 +1173,7 @@
     <div class="cards-grid" id="cards-container">
 
       <!-- CARD 1: YouTube Sans Pub -->
-      <div class="app-card" data-category="video" data-keywords="youtube ytb sans pub musique videos tendances chaines recherche">
+      <div class="app-card" data-net="external" data-category="video" data-keywords="youtube ytb sans pub musique videos tendances chaines recherche">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1118,6 +1196,7 @@
             <span class="tag">Anti-pub</span>
             <span class="tag">Lecture auto</span>
           </div>
+          <div class="card-net">Nécessite youtube-nocookie.com et i.ytimg.com</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./yt/', 'YouTube Sans Pub')">Lancer</button>
             <a class="btn btn-subtle" href="./yt/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1126,7 +1205,7 @@
       </div>
 
       <!-- CARD 2: Movy (Z-Stream) -->
-      <div class="app-card" data-category="streaming" data-keywords="movy zstream z-stream films series cinema netflix streaming hd vf vostfr">
+      <div class="app-card" data-net="external" data-category="streaming" data-keywords="movy zstream z-stream films series cinema netflix streaming hd vf vostfr">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1153,6 +1232,7 @@
             <span class="tag">Multi-Serveurs</span>
             <span class="tag">GitHub Pages</span>
           </div>
+          <div class="card-net">Lecteurs vidéo de sites tiers</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('https://mohamedguell.github.io/movy/', 'Movy (Z-Stream)')">Lancer</button>
             <a class="btn btn-subtle" href="https://mohamedguell.github.io/movy/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1161,7 +1241,7 @@
       </div>
 
       <!-- CARD 3: Direct TV & Sport -->
-      <div class="app-card" data-category="live" data-keywords="direct tv sport live streaming bein sports canal+ canal plus rmc dazn eurosport ligue 1 champions league ufc f1 foot">
+      <div class="app-card" data-net="external" data-category="live" data-keywords="direct tv sport live streaming bein sports canal+ canal plus rmc dazn eurosport ligue 1 champions league ufc f1 foot">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1186,6 +1266,7 @@
             <span class="tag">RMC & DAZN</span>
             <span class="tag">Multi-Serveurs</span>
           </div>
+          <div class="card-net">Flux de sites tiers</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./live/', 'Direct TV & Sport')">Regarder</button>
             <a class="btn btn-subtle" href="./live/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1194,7 +1275,7 @@
       </div>
 
       <!-- CARD 4: Minecraft (Local Singleplayer) -->
-      <div class="app-card" data-category="games" data-keywords="minecraft eaglercraft crafting survie solo blocs sandbox local voxels">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="minecraft eaglercraft crafting survie solo blocs sandbox local voxels">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1219,6 +1300,7 @@
             <span class="tag">Solo Hors-Ligne</span>
             <span class="tag">Sauvegarde Locale</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/minecraft/', 'Minecraft')">Lancer</button>
             <a class="btn btn-subtle" href="./games/minecraft/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1227,7 +1309,7 @@
       </div>
 
       <!-- CARD 5: Counter-Strike 1.6 -->
-      <div class="app-card" data-category="games" data-keywords="cs 1.6 counter strike dust2 assault inferno aztec bots multijoueur fps classique">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="cs 1.6 counter strike dust2 assault inferno aztec bots multijoueur fps classique">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1248,12 +1330,13 @@
           <div class="card-name-row">
             <h2 class="card-name">Counter-Strike (Solo Bots & LAN)</h2>
           </div>
-          <p class="card-desc">Le légendaire CS en version tactique locale : armes cultes (AK47, M4A1, AWP), pose/désamorçage de bombe, bots IA hors-ligne et salles LAN privées entre collègues.</p>
+          <p class="card-desc">Le légendaire CS dans le navigateur : armes cultes (AK47, M4A1, AWP), pose/désamorçage de bombe, bots et salles privées entre collègues.</p>
           <div class="card-tags">
             <span class="tag">FPS Tactique</span>
             <span class="tag">Solo + Bots</span>
             <span class="tag">Salles LAN</span>
           </div>
+          <div class="card-net">Jeu hébergé sur un site tiers (guyzyskind.com)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/cs16/', 'Counter-Strike 1.6')">Lancer</button>
             <a class="btn btn-subtle" href="./games/cs16/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1262,7 +1345,7 @@
       </div>
 
       <!-- CARD 6: CoD: World at War Zombies -->
-      <div class="app-card" data-category="games" data-keywords="zombie zombies waw world at war cod call of duty nacht der untoten raygun mystery box shooter fps">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="zombie zombies waw world at war cod call of duty nacht der untoten raygun mystery box shooter fps">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1285,6 +1368,7 @@
             <span class="tag">Solo & LAN</span>
             <span class="tag">WebGL</span>
           </div>
+          <div class="card-net">Moteur dans le hub, données via raw.githubusercontent.com</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/zombies/', 'World at War Zombie')">Lancer</button>
             <a class="btn btn-subtle" href="./games/zombies/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1293,7 +1377,7 @@
       </div>
 
       <!-- CARD 7: Bunny Hop CS -->
-      <div class="app-card" data-category="games" data-keywords="bhop bunny hop counter strike cs source quake strafe saut vitesse">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="bhop bunny hop counter strike cs source quake strafe saut vitesse">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1315,6 +1399,7 @@
             <span class="tag">Compteur Vitesse</span>
             <span class="tag">Local</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/bhop/', 'Bunny Hop CS')">Lancer</button>
             <a class="btn btn-subtle" href="./games/bhop/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1323,7 +1408,7 @@
       </div>
 
       <!-- CARD 8: CS:S Surf -->
-      <div class="app-card" data-category="games" data-keywords="surf css counter strike surfd rampes solo fps source">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="surf css counter strike surfd rampes solo fps source">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1341,12 +1426,13 @@
           <div class="card-name-row">
             <h2 class="card-name">CS:S Surf</h2>
           </div>
-          <p class="card-desc">Surf Counter-Strike Source optimisé plein écran. 20 maps classiques, physique Source fluide et démarrage local instantané.</p>
+          <p class="card-desc">Surf Counter-Strike Source optimisé plein écran. 20 maps classiques, physique Source fluide et démarrage instantané.</p>
           <div class="card-tags">
             <span class="tag">Source Physics</span>
             <span class="tag">20 Maps</span>
-            <span class="tag">Local</span>
+            <span class="tag">Solo</span>
           </div>
+          <div class="card-net">Jeu hébergé sur un site tiers (surfd.net)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('https://mohamedguell.github.io/surfd/', 'CS:S Surf')">Lancer</button>
             <a class="btn btn-subtle" href="https://mohamedguell.github.io/surfd/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1355,7 +1441,7 @@
       </div>
 
       <!-- CARD 9: Gran Turismo (PS1) -->
-      <div class="app-card" data-category="games" data-keywords="gran turismo gt ps1 playstation course voitures simulateur retro arcade">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="gran turismo gt ps1 playstation course voitures simulateur retro arcade">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1379,6 +1465,7 @@
             <span class="tag">Émulateur PS1</span>
             <span class="tag">Sauvegarde</span>
           </div>
+          <div class="card-net">Émulateur d'un site tiers (retrogames.cc)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/granturismo/', 'Gran Turismo (PS1)')">Lancer</button>
             <a class="btn btn-subtle" href="./games/granturismo/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1387,7 +1474,7 @@
       </div>
 
       <!-- CARD 10: SSX Tricky -->
-      <div class="app-card" data-category="games" data-keywords="ssx ssx tricky snowboard glisse tricks arcade course hiver">
+      <div class="app-card" data-net="external" data-category="games" data-keywords="ssx ssx tricky snowboard glisse tricks arcade course hiver">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1411,6 +1498,7 @@
             <span class="tag">Tricks & Boost</span>
             <span class="tag">Arcade</span>
           </div>
+          <div class="card-net">Émulateur d'un site tiers (retrogames.cc)</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/ssx/', 'SSX Tricky')">Lancer</button>
             <a class="btn btn-subtle" href="./games/ssx/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1419,7 +1507,7 @@
       </div>
 
       <!-- CARD 11: Tetris Classic -->
-      <div class="app-card" data-category="games" data-keywords="tetris puzzle briques retro nes arcade classique score">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="tetris puzzle briques retro nes arcade classique score">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1444,6 +1532,7 @@
             <span class="tag">&lt; 20 Ko</span>
             <span class="tag">Local</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/tetris/', 'Tetris Classic')">Lancer</button>
             <a class="btn btn-subtle" href="./games/tetris/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1452,7 +1541,7 @@
       </div>
 
       <!-- CARD 12: 2048 -->
-      <div class="app-card" data-category="games" data-keywords="2048 puzzle maths tuiles chiffres retro local">
+      <div class="app-card" data-net="local" data-category="games" data-keywords="2048 puzzle maths tuiles chiffres retro local">
         <div class="card-top">
           <div class="card-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1475,6 +1564,7 @@
             <span class="tag">Instantané</span>
             <span class="tag">Local</span>
           </div>
+          <div class="card-net local">100 % hébergé dans le hub</div>
           <div class="card-actions">
             <button class="btn btn-solid" onclick="openInHub('./games/2048/', '2048')">Lancer</button>
             <a class="btn btn-subtle" href="./games/2048/" target="_blank" rel="noopener">Onglet ↗</a>
@@ -1483,14 +1573,15 @@
       </div>
 
     </div>
+    <div class="cards-empty" id="cards-empty" hidden>Aucune application ne correspond. <button class="link-btn" onclick="resetFilters()">Tout afficher</button></div>
   </main>
 
   <!-- Profile & Account Modal -->
-  <div class="modal-overlay" id="profile-modal">
+  <div class="modal-overlay" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="profile-modal-title">Mon Profil Joueur</h2>
-        <button class="modal-close" onclick="closeProfileModal()">✕</button>
+        <button class="modal-close" onclick="closeProfileModal()" aria-label="Fermer">✕</button>
       </div>
 
       <div class="modal-content">
@@ -1501,27 +1592,30 @@
             <button class="btn btn-subtle" id="tab-register-btn" onclick="toggleAuthTab('register')">Créer un profil</button>
           </div>
 
-          <!-- Login Form -->
+          <p class="form-hint" id="auth-empty" hidden>Aucun profil dans ce navigateur pour l'instant. Créez le vôtre ci-dessous, ou importez une sauvegarde faite sur un autre poste.</p>
+
+          <!-- Connexion : choisir son profil dans la liste, puis saisir le mot de passe -->
           <form id="login-form" onsubmit="handleLogin(event)">
             <div class="form-group" style="margin-bottom: 12px;">
-              <label>Nom du profil</label>
-              <select id="login-profile-select"></select>
+              <label for="login-profile-select">Votre profil</label>
+              <select id="login-profile-select" onchange="onLoginProfileChange()"></select>
             </div>
+            <p class="form-hint" id="login-hint" hidden>Ce profil n'a pas encore été utilisé sur ce navigateur : le mot de passe que vous saisissez sera celui de ce profil sur cet appareil.</p>
             <div class="form-group" style="margin-bottom: 16px;">
-              <label>Mot de passe</label>
-              <input type="password" id="login-password" placeholder="Votre mot de passe..." required>
+              <label for="login-password">Mot de passe</label>
+              <input type="password" id="login-password" placeholder="Votre mot de passe…" autocomplete="current-password" required>
             </div>
             <button type="submit" class="btn btn-solid" style="width: 100%;">Déverrouiller le profil</button>
           </form>
 
-          <!-- Register Form -->
+          <!-- Création d'un profil -->
           <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
             <div class="form-group" style="margin-bottom: 12px;">
-              <label>Nom du profil (pseudo)</label>
-              <input type="text" id="reg-username" placeholder="ex: Mohamed" required autocomplete="off">
+              <label for="reg-username">Nom du profil (pseudo)</label>
+              <input type="text" id="reg-username" placeholder="ex : Mohamed" maxlength="30" required autocomplete="off">
             </div>
             <div class="form-group" style="margin-bottom: 12px;">
-              <label>Avatar</label>
+              <label for="reg-avatar">Avatar</label>
               <select id="reg-avatar">
                 <option value="🥷">🥷 Ninja</option>
                 <option value="👾">👾 Gamer Rétro</option>
@@ -1530,10 +1624,11 @@
                 <option value="👑">👑 Pro</option>
               </select>
             </div>
-            <div class="form-group" style="margin-bottom: 16px;">
-              <label>Mot de passe de protection</label>
-              <input type="password" id="reg-password" placeholder="Définir un mot de passe..." required>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label for="reg-password">Mot de passe</label>
+              <input type="password" id="reg-password" placeholder="Définir un mot de passe…" autocomplete="new-password" required>
             </div>
+            <p class="form-hint" style="margin-top: 0;">Il sépare simplement les profils sur ce poste : n'y mettez pas un mot de passe que vous utilisez ailleurs.</p>
             <button type="submit" class="btn btn-solid" style="width: 100%;">Créer et activer le profil</button>
           </form>
         </div>
@@ -1562,21 +1657,21 @@
               <div style="font-size: 1.15rem; font-weight: 700;" id="stat-2048">0</div>
             </div>
             <div style="background: var(--surface-elevated); padding: 10px; border-radius: 8px; border: 1px solid var(--border); text-align: center;">
-              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Surf Maps</div>
-              <div style="font-size: 1.15rem; font-weight: 700;" id="stat-surf">0</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Vidéos vues</div>
+              <div style="font-size: 1.15rem; font-weight: 700;" id="stat-videos">0</div>
             </div>
             <div style="background: var(--surface-elevated); padding: 10px; border-radius: 8px; border: 1px solid var(--border); text-align: center;">
-              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Bhop Speed</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Bhop max</div>
               <div style="font-size: 1.15rem; font-weight: 700;" id="stat-bhop">0</div>
             </div>
           </div>
 
-          <!-- Auto-Sync Status -->
+          <!-- Où sont les données -->
           <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
             <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0;"></div>
             <div style="font-size: 0.8rem; color: #d1fae5;">
-              <b>Progression & Visionnage synchronisés automatiquement</b><br>
-              <span style="font-size: 0.72rem; color: #a7f3d0;">Vos historiques YouTube, Movy et Z-Live sont appliqués directement dès la connexion.</span>
+              <b>Scores et historique enregistrés dans ce navigateur</b><br>
+              <span style="font-size: 0.72rem; color: #a7f3d0;">Rien n'est envoyé ailleurs. Pour les retrouver sur un autre poste, utilisez la sauvegarde ci-dessous.</span>
             </div>
           </div>
 
@@ -1590,38 +1685,38 @@
               <!-- Populated dynamically -->
             </div>
           </div>
+        </div>
 
-          <!-- Optional Advanced Tools (Folded) -->
-          <details style="font-size: 0.75rem; color: var(--text-muted); cursor: pointer; padding-top: 6px;">
-            <summary>Options avancées de sauvegarde manuelle</summary>
-            <div style="margin-top: 8px; display: flex; gap: 8px;">
-              <button class="btn btn-subtle" style="font-size: 0.72rem; padding: 4px 8px;" onclick="exportToGoogleDrive()">Exporter JSON</button>
-              <label class="btn btn-subtle" style="font-size: 0.72rem; padding: 4px 8px; cursor: pointer; margin: 0;">
-                Importer JSON
-                <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importSaveFile(event)">
-              </label>
-            </div>
-          </details>
+        <!-- Sauvegarde : seul moyen de passer ses profils et scores d'un poste à l'autre -->
+        <div class="backup-box">
+          <h3>Sauvegarde &amp; autres appareils</h3>
+          <p class="form-hint" style="margin: 0 0 10px;">Exportez un fichier ici, importez-le sur l'autre poste (maison ↔ bureau). « Publier la liste » fait apparaître vos pseudos dans le menu de connexion sur tous les appareils.</p>
+          <div class="backup-actions">
+            <button class="btn btn-subtle" onclick="exportBackup()">Exporter</button>
+            <label class="btn btn-subtle">
+              Importer
+              <input type="file" id="import-file-input" accept=".json,application/json" style="display: none;" onchange="importSaveFile(event)">
+            </label>
+            <button class="btn btn-subtle" onclick="shareProfilesList()">Publier la liste des profils</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Leaderboard Modal -->
-  <div class="modal-overlay" id="leaderboard-modal">
+  <div class="modal-overlay" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>Classement Local & Records</h2>
-        <button class="modal-close" onclick="closeLeaderboardModal()">✕</button>
+        <h2 id="leaderboard-modal-title">Classement local &amp; records</h2>
+        <button class="modal-close" onclick="closeLeaderboardModal()" aria-label="Fermer">✕</button>
       </div>
 
       <div class="modal-content">
         <div class="leaderboard-tabs">
-          <button class="lb-tab active" onclick="switchLbTab('tetris', this)">Tetris</button>
-          <button class="lb-tab" onclick="switchLbTab('2048', this)">2048</button>
-          <button class="lb-tab" onclick="switchLbTab('surf', this)">CS:S Surf</button>
-          <button class="lb-tab" onclick="switchLbTab('bhop', this)">Bunny Hop</button>
-          <button class="lb-tab" onclick="switchLbTab('zombies', this)">WaW Zombies</button>
+          <button class="lb-tab active" data-game="tetris" aria-pressed="true" onclick="switchLbTab('tetris')">Tetris</button>
+          <button class="lb-tab" data-game="2048" aria-pressed="false" onclick="switchLbTab('2048')">2048</button>
+          <button class="lb-tab" data-game="bhop" aria-pressed="false" onclick="switchLbTab('bhop')">Bunny Hop</button>
         </div>
 
         <div id="lb-table-container">
@@ -1635,7 +1730,7 @@
   <div id="viewer-modal">
     <div class="viewer-bar">
       <div class="viewer-left">
-        <div class="window-dots">
+        <div class="window-dots" aria-hidden="true">
           <span class="dot dot-close" onclick="closeViewer()" title="Fermer (Echap)"></span>
           <span class="dot dot-minimize" onclick="closeViewer()" title="Réduire"></span>
           <span class="dot dot-maximize" onclick="toggleViewerFullscreen()" title="Plein écran"></span>
@@ -1651,7 +1746,7 @@
       </div>
     </div>
     <div class="viewer-frame-wrapper">
-      <iframe id="viewer-frame" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="origin"></iframe>
+      <iframe id="viewer-frame" title="Application" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="origin"></iframe>
     </div>
   </div>
 
@@ -1659,7 +1754,7 @@
   <footer>
     <div class="footer-left">
       <span class="indicator-dot"></span>
-      <span id="footer-sync-status">Profil local prêt</span>
+      <span id="footer-sync-status">Données enregistrées dans ce navigateur</span>
     </div>
     <div>
       
@@ -1668,104 +1763,272 @@
   </footer>
 
   <script>
-    let currentViewerUrl = '';
+    'use strict';
 
     // ==========================================
-    // 1. DATA STORAGE & PROFILES ARCHITECTURE
+    // 1. STOCKAGE, NETTOYAGE DES DONNÉES, PROFILS
     // ==========================================
+    // Tout est enregistré dans le navigateur (localStorage) : rien ne quitte ce poste,
+    // et rien n'est partagé entre deux ordinateurs sans passer par l'export / import.
     const STORAGE_KEY_PROFILES = 'hub_users_v1';
     const STORAGE_KEY_ACTIVE = 'hub_active_user_v1';
     const STORAGE_KEY_SCORES = 'hub_leaderboard_v1';
+    const STORAGE_KEY_WATCH = 'hub_global_watch_v1';
+    const STORAGE_KEY_LAST = 'hub_last_user_v1';
+
+    const AVATARS = ['🥷', '👾', '🏄', '🚀', '👑', '👤'];
+    const GAMES = { tetris: 'Tetris', '2048': '2048', bhop: 'Bunny Hop' };
+    const BEST_ONLY_GAMES = new Set(['bhop']);     // un record par joueur plutôt qu'une ligne par partie
+    const PBKDF2_ITERATIONS = 150000;
 
     let activeUser = null;
+    let currentViewerUrl = '';
+    let sharedProfiles = [];      // pseudos publiés dans profiles.json (visibles sur tous les appareils)
 
-    // SHA-256 password hasher
-    async function hashPassword(str) {
-      const msgBuffer = new TextEncoder().encode(str);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+    const $ = id => document.getElementById(id);
 
-    function getUsers() {
+    function readJson(key, fallback) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILES) || '[]');
+        const raw = localStorage.getItem(key);
+        return raw == null ? fallback : JSON.parse(raw);
       } catch (e) {
-        return [];
+        return fallback;
       }
     }
 
-    function saveUsers(users) {
-      localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(users));
+    function writeJson(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
-    function getLeaderboard() {
+    // Petit constructeur d'éléments : le texte passe toujours par textContent,
+    // jamais par innerHTML, pour qu'aucune donnée ne puisse injecter du code.
+    function el(tag, props, ...children) {
+      const node = document.createElement(tag);
+      for (const key in (props || {})) {
+        const value = props[key];
+        if (value == null || value === false) continue;
+        if (key === 'class') node.className = value;
+        else if (key === 'text') node.textContent = value;
+        else if (key === 'style') node.style.cssText = value;
+        else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+        else node.setAttribute(key, value === true ? '' : value);
+      }
+      for (const child of children) {
+        if (child == null || child === false) continue;
+        node.append(child.nodeType ? child : document.createTextNode(String(child)));
+      }
+      return node;
+    }
+
+    /* ---------- Nettoyage de tout ce qui vient de l'extérieur ---------- */
+    // (messages des applications ouvertes dans le hub, fichier de sauvegarde importé,
+    //  anciennes données déjà présentes dans le navigateur)
+    function cleanText(value, max) {
+      if (typeof value !== 'string' && typeof value !== 'number') return '';
+      return String(value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+    }
+
+    // Une date affichée ne contient que des chiffres et des séparateurs (« 01/12 à 14:05 »).
+    function cleanDate(value) {
+      const text = cleanText(value, 40);
+      return /^[\d\s/.:,àh-]*$/i.test(text) ? text : '';
+    }
+
+    function clampInt(value, min, max, fallback) {
+      const n = Math.floor(Number(value));
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    }
+
+    function safeHttpsUrl(value) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES) || '{}');
+        const u = new URL(String(value));
+        return u.protocol === 'https:' ? u.href : '';
       } catch (e) {
-        return {};
+        return '';
       }
     }
 
-    function saveLeaderboard(lb) {
-      localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(lb));
+    function sanitizeWatchItem(media, item) {
+      if (!item || typeof item !== 'object') return null;
+      const base = {
+        title: cleanText(item.title, 200),
+        date: cleanDate(item.date),
+        timestamp: clampInt(item.timestamp, 0, 8640000000000000, Date.now())
+      };
+      if (media === 'yt') {
+        if (typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(item.id)) return null;
+        return Object.assign(base, {
+          id: item.id,
+          title: base.title || 'Vidéo YouTube',
+          uploader: cleanText(item.uploader, 100),
+          thumb: `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`
+        });
+      }
+      if (media === 'movy') {
+        const id = cleanText(item.id, 20);
+        if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
+        const isTv = item.type === 'tv';
+        return Object.assign(base, {
+          id,
+          title: base.title || 'Film',
+          type: isTv ? 'tv' : 'movie',
+          season: isTv ? clampInt(item.season, 1, 999, 1) : null,
+          episode: isTv ? clampInt(item.episode, 1, 9999, 1) : null,
+          poster: safeHttpsUrl(item.poster)
+        });
+      }
+      return null;
     }
 
-    // Initialize Active User & Auto-apply data
+    function sanitizeWatchList(media, list) {
+      return (Array.isArray(list) ? list : []).map(x => sanitizeWatchItem(media, x)).filter(Boolean).slice(0, 30);
+    }
+
+    function sanitizeScoreEntry(entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      const score = Math.floor(Number(entry.score));
+      if (!Number.isFinite(score) || score < 0) return null;
+      return {
+        player: cleanText(entry.player, 30) || 'Invité',
+        avatar: AVATARS.includes(entry.avatar) ? entry.avatar : '👤',
+        score: Math.min(score, 1e12),
+        date: cleanDate(entry.date)
+      };
+    }
+
+    function sanitizeLeaderboard(raw) {
+      const board = {};
+      for (const game in GAMES) {
+        const list = raw && Array.isArray(raw[game]) ? raw[game] : [];
+        board[game] = list.map(sanitizeScoreEntry).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 50);
+      }
+      return board;
+    }
+
+    function sanitizeUser(user) {
+      if (!user || typeof user !== 'object') return null;
+      const username = cleanText(user.username, 30);
+      if (!username || typeof user.passwordHash !== 'string' || !/^[0-9a-f]{64}$/.test(user.passwordHash)) return null;
+      const salted = user.passwordAlgo === 'pbkdf2' && typeof user.passwordSalt === 'string' && /^[0-9a-f]{32}$/.test(user.passwordSalt);
+      const stats = user.stats && typeof user.stats === 'object' ? user.stats : {};
+      const history = user.history && typeof user.history === 'object' ? user.history : {};
+      return {
+        username,
+        avatar: AVATARS.includes(user.avatar) ? user.avatar : '👤',
+        passwordHash: user.passwordHash,
+        passwordSalt: salted ? user.passwordSalt : '',
+        passwordAlgo: salted ? 'pbkdf2' : '',
+        createdAt: cleanText(user.createdAt, 40),
+        stats: {
+          tetris: clampInt(stats.tetris, 0, 1e12, 0),
+          '2048': clampInt(stats['2048'], 0, 1e12, 0),
+          bhop: clampInt(stats.bhop, 0, 1e12, 0)
+        },
+        history: {
+          movy: sanitizeWatchList('movy', history.movy),
+          yt: sanitizeWatchList('yt', history.yt)
+        }
+      };
+    }
+
+    function sanitizeUsers(raw) {
+      const seen = new Set();
+      return (Array.isArray(raw) ? raw : []).map(sanitizeUser).filter(u => {
+        if (!u || seen.has(u.username.toLowerCase())) return false;
+        seen.add(u.username.toLowerCase());
+        return true;
+      }).slice(0, 50);
+    }
+
+    const getUsers = () => sanitizeUsers(readJson(STORAGE_KEY_PROFILES, []));
+    const saveUsers = users => writeJson(STORAGE_KEY_PROFILES, users);
+    const getLeaderboard = () => sanitizeLeaderboard(readJson(STORAGE_KEY_SCORES, {}));
+    const saveLeaderboard = board => writeJson(STORAGE_KEY_SCORES, board);
+
+    function saveActiveUser() {
+      if (!activeUser) return;
+      const users = getUsers();
+      const index = users.findIndex(u => u.username === activeUser.username);
+      if (index === -1) return;
+      users[index] = activeUser;
+      saveUsers(users);
+    }
+
+    /* ---------- Mots de passe ---------- */
+    // Le mot de passe ne sert qu'à séparer les profils sur un poste partagé. Il est dérivé
+    // avec un sel propre à chaque profil (PBKDF2) ; les anciens profils (SHA-256 simple)
+    // sont convertis à leur prochaine connexion.
+    const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('');
+    const fromHex = hex => new Uint8Array((hex.match(/.{2}/g) || []).map(b => parseInt(b, 16)));
+
+    async function legacyHash(password) {
+      return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)));
+    }
+
+    async function derivePassword(password, saltHex) {
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: PBKDF2_ITERATIONS }, key, 256);
+      return toHex(bits);
+    }
+
+    async function setPassword(user, password) {
+      user.passwordSalt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      user.passwordHash = await derivePassword(password, user.passwordSalt);
+      user.passwordAlgo = 'pbkdf2';
+    }
+
+    async function checkPassword(user, password) {
+      if (user.passwordAlgo === 'pbkdf2') return (await derivePassword(password, user.passwordSalt)) === user.passwordHash;
+      return (await legacyHash(password)) === user.passwordHash;
+    }
+
+    /* ---------- Profils ---------- */
     function initUser() {
+      // Ménage des anciennes clés de l'historique « direct », qui n'est plus conservé.
+      try { localStorage.removeItem('tv_sport_history'); } catch (e) {}
+
+      const savedUsername = readStoredActiveName();
+      activeUser = savedUsername ? (getUsers().find(u => u.username === savedUsername) || null) : null;
+      updateNavProfileUI();
+      renderContinueWatchingShelf();
+    }
+
+    function readStoredActiveName() {
+      try { return localStorage.getItem(STORAGE_KEY_ACTIVE) || ''; } catch (e) { return ''; }
+    }
+
+    function setActiveUser(user) {
+      activeUser = user;
       try {
-        localStorage.removeItem('tv_sport_history');
-        const g = JSON.parse(localStorage.getItem('hub_global_watch_v1') || '{}');
-        if (g.zlive) {
-          delete g.zlive;
-          localStorage.setItem('hub_global_watch_v1', JSON.stringify(g));
+        if (user) {
+          localStorage.setItem(STORAGE_KEY_ACTIVE, user.username);
+          localStorage.setItem(STORAGE_KEY_LAST, user.username);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE);
         }
       } catch (e) {}
-
-      const savedUsername = localStorage.getItem(STORAGE_KEY_ACTIVE);
-      const users = getUsers();
-      if (savedUsername) {
-        const found = users.find(u => u.username === savedUsername);
-        if (found) {
-          activeUser = found;
-          if (activeUser.history && activeUser.history.zlive) {
-            delete activeUser.history.zlive;
-            saveUsers(users);
-          }
-          updateNavProfileUI();
-          renderContinueWatchingShelf();
-          return;
-        }
-      }
-      activeUser = null;
       updateNavProfileUI();
       renderContinueWatchingShelf();
     }
 
     function updateNavProfileUI() {
-      const btn = document.getElementById('profile-nav-btn');
-      const nameEl = document.getElementById('nav-profile-name');
-      const avatarEl = document.getElementById('nav-avatar-icon');
-
-      if (activeUser) {
-        btn.classList.add('nav-profile-active');
-        nameEl.textContent = activeUser.username;
-        avatarEl.textContent = activeUser.avatar || '👤';
-      } else {
-        btn.classList.remove('nav-profile-active');
-        nameEl.textContent = 'Connexion';
-        avatarEl.textContent = '👤';
-      }
+      $('profile-nav-btn').classList.toggle('nav-profile-active', !!activeUser);
+      $('nav-profile-name').textContent = activeUser ? activeUser.username : 'Connexion';
+      $('nav-avatar-icon').textContent = activeUser ? activeUser.avatar : '👤';
     }
 
-    // Register Profile
+    // Le chiffrement du navigateur n'existe que sur une page sécurisée (https ou localhost).
+    function cryptoReady() {
+      if (window.crypto && crypto.subtle) return true;
+      alert('Les profils ne fonctionnent que sur l\'adresse sécurisée (https) du hub.');
+      return false;
+    }
+
     async function handleRegister(e) {
       e.preventDefault();
-      const username = document.getElementById('reg-username').value.trim();
-      const avatar = document.getElementById('reg-avatar').value;
-      const pass = document.getElementById('reg-password').value;
-
-      if (!username || !pass) return;
+      const username = cleanText($('reg-username').value, 30);
+      const password = $('reg-password').value;
+      if (!username || !password || !cryptoReady()) return;
 
       const users = getUsers();
       if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
@@ -1773,613 +2036,567 @@
         return;
       }
 
-      const passHash = await hashPassword(pass);
-      const newUser = {
-        username,
-        avatar,
-        passwordHash: passHash,
-        createdAt: new Date().toISOString(),
-        stats: {
-          tetris: 0,
-          2048: 0,
-          surfMaps: 0,
-          bhop: 0
-        },
-        history: {
-          movy: [],
-          yt: []
-        }
-      };
-
-      users.push(newUser);
+      const user = sanitizeUser({ username, avatar: $('reg-avatar').value, passwordHash: '0'.repeat(64), createdAt: new Date().toISOString() });
+      await setPassword(user, password);
+      users.push(user);
       saveUsers(users);
 
-      activeUser = newUser;
-      localStorage.setItem(STORAGE_KEY_ACTIVE, username);
-      updateNavProfileUI();
-      renderProfileView();
-      renderContinueWatchingShelf();
+      $('register-form').reset();
+      setActiveUser(user);
       closeProfileModal();
     }
 
-    // Login Profile (Automatically applies all user data & progression)
+    /* ---------- Connexion : on choisit son profil dans une liste, puis le mot de passe ---------- */
+    // La liste réunit les profils de ce navigateur et ceux publiés dans profiles.json.
+    function loginChoices() {
+      const users = getUsers();
+      const known = new Set(users.map(u => u.username.toLowerCase()));
+      const fresh = sharedProfiles.filter(p => !known.has(p.username.toLowerCase()));
+      return { users, fresh };
+    }
+
+    function fillLoginSelect() {
+      const { users, fresh } = loginChoices();
+      const select = $('login-profile-select');
+      const previous = select.value;
+      const options = [
+        ...users.map(u => el('option', { value: 'local:' + u.username, text: `${u.avatar} ${u.username}` })),
+        ...fresh.map(p => el('option', { value: 'shared:' + p.username, text: `${p.avatar} ${p.username} — première fois sur cet appareil` }))
+      ];
+      select.replaceChildren(...options);
+
+      // On présélectionne le dernier profil utilisé ici : il ne reste qu'à taper le mot de passe.
+      let last = '';
+      try { last = localStorage.getItem(STORAGE_KEY_LAST) || ''; } catch (e) {}
+      const wanted = [previous, 'local:' + last, 'shared:' + last].find(v => v && options.some(o => o.value === v));
+      if (wanted) select.value = wanted;
+      onLoginProfileChange();
+      return options.length;
+    }
+
+    function onLoginProfileChange() {
+      const firstTime = $('login-profile-select').value.startsWith('shared:');
+      $('login-hint').hidden = !firstTime;
+      $('login-password').placeholder = firstTime ? 'Choisir un mot de passe pour cet appareil…' : 'Votre mot de passe…';
+      $('login-password').autocomplete = firstTime ? 'new-password' : 'current-password';
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
-      const username = document.getElementById('login-profile-select').value;
-      const pass = document.getElementById('login-password').value;
+      const choice = $('login-profile-select').value;
+      const password = $('login-password').value;
+      if (!choice || !password || !cryptoReady()) return;
+      const name = choice.slice(choice.indexOf(':') + 1);
 
-      const users = getUsers();
-      const user = users.find(u => u.username === username);
-      if (!user) return;
-
-      const inputHash = await hashPassword(pass);
-      if (inputHash !== user.passwordHash) {
-        alert('Mot de passe incorrect.');
+      if (choice.startsWith('shared:')) {
+        // Profil connu ailleurs mais pas encore sur ce navigateur : il est créé ici avec ce mot de passe.
+        const listed = sharedProfiles.find(p => p.username === name);
+        const users = getUsers();
+        if (!listed || users.some(u => u.username.toLowerCase() === name.toLowerCase())) return;
+        const user = sanitizeUser({ username: listed.username, avatar: listed.avatar, passwordHash: '0'.repeat(64), createdAt: new Date().toISOString() });
+        await setPassword(user, password);
+        users.push(user);
+        saveUsers(users);
+        $('login-password').value = '';
+        setActiveUser(user);
+        closeProfileModal();
         return;
       }
 
-      // Automatically apply profile and progression
-      activeUser = user;
-      localStorage.setItem(STORAGE_KEY_ACTIVE, username);
-      updateNavProfileUI();
-      renderProfileView();
-      renderContinueWatchingShelf();
+      const user = getUsers().find(u => u.username === name);
+      if (!user) return;
+      if (!(await checkPassword(user, password))) {
+        alert('Mot de passe incorrect.');
+        $('login-password').select();
+        return;
+      }
+
+      $('login-password').value = '';
+      setActiveUser(user);
+      if (user.passwordAlgo !== 'pbkdf2') {
+        await setPassword(activeUser, password);
+        saveActiveUser();
+      }
       closeProfileModal();
+    }
+
+    // Liste publique des pseudos (fichier profiles.json du dépôt) : elle permet de retrouver
+    // son profil dans le menu sur n'importe quel appareil. Elle ne contient aucun mot de passe.
+    function sanitizeSharedProfiles(raw) {
+      const seen = new Set();
+      return (raw && Array.isArray(raw.profiles) ? raw.profiles : []).map(p => {
+        const username = cleanText(p && p.username, 30);
+        if (!username || seen.has(username.toLowerCase())) return null;
+        seen.add(username.toLowerCase());
+        return { username, avatar: AVATARS.includes(p.avatar) ? p.avatar : '👤' };
+      }).filter(Boolean).slice(0, 50);
+    }
+
+    function loadSharedProfiles() {
+      return fetch('./profiles.json', { cache: 'no-cache' })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          sharedProfiles = sanitizeSharedProfiles(data);
+          if (isModalOpen('profile-modal') && !activeUser) renderAuthView();
+        })
+        .catch(() => {});
+    }
+
+    // Prépare le contenu de profiles.json à partir des profils connus ici, le copie et ouvre
+    // l'éditeur GitHub : il suffit de coller puis de valider pour publier la liste.
+    async function shareProfilesList() {
+      const names = new Map();
+      [...sharedProfiles, ...getUsers()].forEach(p => names.set(p.username.toLowerCase(), { username: p.username, avatar: p.avatar }));
+      if (names.size === 0) { alert('Créez d\'abord un profil.'); return; }
+      const json = JSON.stringify({ profiles: [...names.values()] }, null, 2) + '\n';
+
+      if (!confirm('La liste des pseudos (sans aucun mot de passe) sera visible publiquement dans votre dépôt GitHub.\n\nLe contenu va être copié : collez-le dans la page GitHub qui s\'ouvre, à la place de l\'ancien, puis validez (« Commit changes »).')) return;
+
+      let copied = false;
+      try { await navigator.clipboard.writeText(json); copied = true; } catch (e) {}
+      if (!copied) prompt('Copiez ce contenu (Ctrl+C), puis collez-le dans la page GitHub :', json);
+
+      const host = location.hostname, repo = location.pathname.split('/').filter(Boolean)[0];
+      const url = host.endsWith('.github.io') && repo
+        ? `https://github.com/${host.split('.')[0]}/${repo}/edit/main/profiles.json`
+        : 'https://github.com/MohamedGuell/hub/edit/main/profiles.json';
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function handleLogout() {
-      activeUser = null;
-      localStorage.removeItem(STORAGE_KEY_ACTIVE);
-      updateNavProfileUI();
+      setActiveUser(null);
       renderAuthView();
-      renderContinueWatchingShelf();
     }
 
-    // Modal Profile Navigation
+    /* ---------- Fenêtres (profil, classement) ---------- */
+    let modalReturnFocus = null;
+
+    function showModal(id) {
+      const modal = $(id);
+      modalReturnFocus = document.activeElement;
+      modal.style.display = 'flex';
+      const target = modal.querySelector('form:not([style*="display: none"]) input, form:not([style*="display: none"]) select') || modal.querySelector('.modal-close');
+      if (target) target.focus();
+    }
+
+    function hideModal(id) {
+      const modal = $(id);
+      if (modal.style.display !== 'flex') return;
+      modal.style.display = 'none';
+      if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+      modalReturnFocus = null;
+    }
+
+    const isModalOpen = id => $(id).style.display === 'flex';
+
     function openProfileModal() {
-      if (activeUser) {
-        renderProfileView();
-      } else {
-        renderAuthView();
-      }
-      document.getElementById('profile-modal').style.display = 'flex';
+      if (activeUser) renderProfileView();
+      else renderAuthView();
+      showModal('profile-modal');
     }
 
-    function closeProfileModal() {
-      document.getElementById('profile-modal').style.display = 'none';
-    }
+    function closeProfileModal() { hideModal('profile-modal'); }
 
     function renderAuthView() {
-      document.getElementById('auth-view').style.display = 'block';
-      document.getElementById('profile-view').style.display = 'none';
-      document.getElementById('profile-modal-title').textContent = 'Connexion au Profil';
+      $('auth-view').style.display = 'block';
+      $('profile-view').style.display = 'none';
+      $('profile-modal-title').textContent = 'Connexion au profil';
 
-      const users = getUsers();
-      const select = document.getElementById('login-profile-select');
-      select.innerHTML = '';
-      if (users.length === 0) {
-        toggleAuthTab('register');
-      } else {
-        users.forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u.username;
-          opt.textContent = `${u.avatar || '👤'} ${u.username}`;
-          select.appendChild(opt);
-        });
-        toggleAuthTab('login');
-      }
+      const count = fillLoginSelect();
+      $('auth-empty').hidden = count > 0;
+      toggleAuthTab(count === 0 ? 'register' : 'login');
     }
 
     function toggleAuthTab(tab) {
-      const loginForm = document.getElementById('login-form');
-      const regForm = document.getElementById('register-form');
-      const loginBtn = document.getElementById('tab-login-btn');
-      const regBtn = document.getElementById('tab-register-btn');
-
-      if (tab === 'login') {
-        loginForm.style.display = 'block';
-        regForm.style.display = 'none';
-        loginBtn.className = 'btn btn-solid';
-        regBtn.className = 'btn btn-subtle';
-      } else {
-        loginForm.style.display = 'none';
-        regForm.style.display = 'block';
-        loginBtn.className = 'btn btn-subtle';
-        regBtn.className = 'btn btn-solid';
-      }
+      const login = tab === 'login';
+      $('login-form').style.display = login ? 'block' : 'none';
+      $('register-form').style.display = login ? 'none' : 'block';
+      $('tab-login-btn').className = login ? 'btn btn-solid' : 'btn btn-subtle';
+      $('tab-register-btn').className = login ? 'btn btn-subtle' : 'btn btn-solid';
     }
 
     function renderProfileView() {
-      document.getElementById('auth-view').style.display = 'none';
-      const profView = document.getElementById('profile-view');
-      profView.style.display = 'flex';
-      document.getElementById('profile-modal-title').textContent = 'Mon Profil Joueur & Média';
+      if (!activeUser) return renderAuthView();
+      $('auth-view').style.display = 'none';
+      $('profile-view').style.display = 'flex';
+      $('profile-modal-title').textContent = 'Mon profil';
+      $('profile-name-display').textContent = activeUser.username;
+      $('profile-avatar-display').textContent = activeUser.avatar;
 
-      document.getElementById('profile-name-display').textContent = activeUser.username;
-      document.getElementById('profile-avatar-display').textContent = activeUser.avatar || '👤';
+      const history = getCombinedWatchHistory();
+      $('stat-tetris').textContent = activeUser.stats.tetris.toLocaleString('fr-FR');
+      $('stat-2048').textContent = activeUser.stats['2048'].toLocaleString('fr-FR');
+      $('stat-bhop').textContent = activeUser.stats.bhop.toLocaleString('fr-FR');
+      $('stat-videos').textContent = history.length;
 
-      const stats = activeUser.stats || {};
-      document.getElementById('stat-tetris').textContent = stats.tetris || 0;
-      document.getElementById('stat-2048').textContent = stats['2048'] || 0;
-      document.getElementById('stat-surf').textContent = stats.surfMaps || 0;
-      document.getElementById('stat-bhop').textContent = stats.bhop || 0;
-
-      // Populate Recent Watch History in Modal
-      const historyListEl = document.getElementById('modal-watch-history-list');
-      if (historyListEl) {
-        const hist = getCombinedWatchHistory();
-        if (hist.length === 0) {
-          historyListEl.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:8px 0;">Aucun média visionné pour le moment.</div>';
-        } else {
-          historyListEl.innerHTML = '';
-          hist.slice(0, 5).forEach(item => {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:6px 8px; background:var(--surface-elevated); border-radius:6px; border:1px solid var(--border);';
-            row.innerHTML = `
-              <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-                <span class="continue-badge ${item.media === 'movy' ? 'badge-movy' : 'badge-yt'}">${item.badge}</span>
-                <span style="font-size:0.78rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">${escapeHtml(item.title)}</span>
-              </div>
-              <button class="btn btn-subtle" style="font-size:0.7rem; padding:3px 8px;" onclick="resumeMediaItem('${item.media}', ${JSON.stringify(item).replace(/"/g, '&quot;')})">Reprendre ↗</button>
-            `;
-            historyListEl.appendChild(row);
-          });
-        }
+      const list = $('modal-watch-history-list');
+      if (history.length === 0) {
+        list.replaceChildren(el('div', { style: 'font-size:0.75rem; color:var(--text-muted); padding:8px 0;', text: 'Aucun média visionné pour le moment.' }));
+        return;
       }
+      list.replaceChildren(...history.slice(0, 5).map(item => el('div', { class: 'history-row' },
+        el('div', { class: 'history-row-main' },
+          el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
+          el('span', { class: 'history-row-title', text: item.title })),
+        el('button', { class: 'btn btn-subtle', style: 'font-size:0.7rem; padding:3px 8px; flex:none;', onclick: () => resumeMediaItem(item), text: 'Reprendre ↗' })
+      )));
     }
 
     // ==========================================
-    // 2. WATCH PROGRESS & HISTORY (Movy, YT)
+    // 2. HISTORIQUE DE VISIONNAGE (Movy, YouTube)
     // ==========================================
-    function recordWatchProgress(media, item) {
-      if (!item || media === 'zlive' || media === 'live' || media === 'tv') return;
+    function mergeWatchItem(list, media, item) {
+      const same = media === 'movy'
+        ? (x => x.id === item.id && x.season === item.season && x.episode === item.episode)
+        : (x => x.id === item.id);
+      return [item].concat(list.filter(x => !same(x))).slice(0, 30);
+    }
+
+    function recordWatchProgress(media, rawItem) {
+      const item = sanitizeWatchItem(media, rawItem);
+      if (!item) return;
 
       if (activeUser) {
-        if (!activeUser.history) activeUser.history = {};
-        if (!activeUser.history[media]) activeUser.history[media] = [];
-
-        if (media === 'movy') {
-          activeUser.history.movy = activeUser.history.movy.filter(x => !(x.id === item.id && x.season === item.season && x.episode === item.episode));
-          activeUser.history.movy.unshift(item);
-          activeUser.history.movy = activeUser.history.movy.slice(0, 30);
-        } else if (media === 'yt') {
-          activeUser.history.yt = activeUser.history.yt.filter(x => x.id !== item.id);
-          activeUser.history.yt.unshift(item);
-          activeUser.history.yt = activeUser.history.yt.slice(0, 30);
-        }
-
-        const users = getUsers();
-        const idx = users.findIndex(u => u.username === activeUser.username);
-        if (idx !== -1) {
-          users[idx] = activeUser;
-          saveUsers(users);
-        }
+        activeUser.history[media] = mergeWatchItem(activeUser.history[media], media, item);
+        saveActiveUser();
       }
 
-      // Also persist to global fallback
-      try {
-        let globalHist = JSON.parse(localStorage.getItem('hub_global_watch_v1') || '{}');
-        if (!globalHist[media]) globalHist[media] = [];
-        if (media === 'movy') {
-          globalHist.movy = globalHist.movy.filter(x => !(x.id === item.id && x.season === item.season && x.episode === item.episode));
-          globalHist.movy.unshift(item);
-          globalHist.movy = globalHist.movy.slice(0, 30);
-        } else if (media === 'yt') {
-          globalHist.yt = globalHist.yt.filter(x => x.id !== item.id);
-          globalHist.yt.unshift(item);
-          globalHist.yt = globalHist.yt.slice(0, 30);
-        }
-        localStorage.setItem('hub_global_watch_v1', JSON.stringify(globalHist));
-      } catch (e) {}
+      // Copie « hors profil », utilisée quand personne n'est connecté.
+      const stored = readJson(STORAGE_KEY_WATCH, {});
+      const global = { movy: sanitizeWatchList('movy', stored && stored.movy), yt: sanitizeWatchList('yt', stored && stored.yt) };
+      global[media] = mergeWatchItem(global[media], media, item);
+      writeJson(STORAGE_KEY_WATCH, global);
 
       renderContinueWatchingShelf();
-      if (document.getElementById('profile-modal').style.display === 'flex' && activeUser) {
-        renderProfileView();
-      }
+      if (isModalOpen('profile-modal') && activeUser) renderProfileView();
     }
 
     function getCombinedWatchHistory() {
-      let movyList = [];
-      let ytList = [];
-      if (activeUser && activeUser.history) {
-        movyList = activeUser.history.movy || [];
-        ytList = activeUser.history.yt || [];
-        } else {
-        try {
-          const g = JSON.parse(localStorage.getItem('hub_global_watch_v1') || '{}');
-          movyList = g.movy || [];
-          ytList = g.yt || [];
-          } catch (e) {}
+      let source;
+      if (activeUser) source = activeUser.history;
+      else {
+        const stored = readJson(STORAGE_KEY_WATCH, {});
+        source = { movy: sanitizeWatchList('movy', stored && stored.movy), yt: sanitizeWatchList('yt', stored && stored.yt) };
       }
-
-      const combined = [
-        ...movyList.map(x => ({ ...x, media: 'movy', badge: x.type === 'tv' ? `S${x.season}:E${x.episode}` : 'Film' })),
-        ...ytList.map(x => ({ ...x, media: 'yt', badge: 'YouTube' }))
-      ];
-
-      combined.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-      return combined;
+      return [
+        ...source.movy.map(x => Object.assign({}, x, { media: 'movy', badge: x.type === 'tv' ? `S${x.season}:E${x.episode}` : 'Film' })),
+        ...source.yt.map(x => Object.assign({}, x, { media: 'yt', badge: 'YouTube' }))
+      ].sort((a, b) => b.timestamp - a.timestamp);
     }
 
     function renderContinueWatchingShelf() {
-      const shelf = document.getElementById('continue-shelf');
-      const grid = document.getElementById('continue-grid');
-      if (!shelf || !grid) return;
-
+      const shelf = $('continue-shelf');
+      const grid = $('continue-grid');
       const history = getCombinedWatchHistory();
-      if (history.length === 0) {
-        shelf.style.display = 'none';
-        return;
-      }
+      shelf.style.display = history.length ? 'block' : 'none';
 
-      shelf.style.display = 'block';
-      grid.innerHTML = '';
-
-      history.slice(0, 8).forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'continue-item-card';
-
-        let thumbHtml = '';
-        if (item.media === 'movy') {
-          thumbHtml = `<img src="${item.poster || 'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23333\'><rect width=\'24\' height=\'24\'/></svg>'}" alt="">`;
-        } else if (item.media === 'yt') {
-          thumbHtml = `<img src="${item.thumb || 'https://i.ytimg.com/vi/' + item.id + '/hqdefault.jpg'}" alt="">`;
-        } else {
-          thumbHtml = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#10b981;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.93 4.93a10 10 0 0 1 14.14 0"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 14v8"/></svg></div>`;
-        }
-
-        let subtitle = '';
-        if (item.media === 'movy') {
-          subtitle = item.type === 'tv' ? `Movy • Saison ${item.season} Épisode ${item.episode}` : 'Movy • Film HD';
-        } else if (item.media === 'yt') {
-          subtitle = `YouTube • ${item.uploader || 'Vidéo'}`;
-        }
-
-        card.innerHTML = `
-          <div class="continue-thumb-wrap">
-            ${thumbHtml}
-          </div>
-          <div class="continue-item-meta">
-            <div class="continue-item-title">${escapeHtml(item.title)}</div>
-            <div class="continue-item-subtitle">
-              <span class="continue-badge ${item.media === 'movy' ? 'badge-movy' : 'badge-yt'}">${item.badge}</span>
-              <span>${item.date || ''}</span>
-            </div>
-          </div>
-          <div class="continue-play-icon" title="Reprendre la lecture">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          </div>
-        `;
-
-        card.onclick = () => resumeMediaItem(item.media, item);
-        grid.appendChild(card);
-      });
+      grid.replaceChildren(...history.slice(0, 8).map(item => {
+        const image = item.media === 'movy' ? item.poster : item.thumb;
+        const open = () => resumeMediaItem(item);
+        return el('div', {
+          class: 'continue-item-card', role: 'button', tabindex: '0', 'aria-label': `Reprendre : ${item.title}`,
+          onclick: open,
+          onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }
+        },
+          el('div', { class: 'continue-thumb-wrap' },
+            image ? el('img', { src: image, alt: '', loading: 'lazy', onerror: e => e.target.remove() }) : null),
+          el('div', { class: 'continue-item-meta' },
+            el('div', { class: 'continue-item-title', text: item.title }),
+            el('div', { class: 'continue-item-subtitle' },
+              el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
+              el('span', { text: item.date }))),
+          el('div', { class: 'continue-play-icon', 'aria-hidden': 'true', text: '▶' })
+        );
+      }));
     }
 
-    function resumeMediaItem(media, item) {
-      if (media === 'movy') {
-        const url = `https://mohamedguell.github.io/movy/?id=${item.id}&type=${item.type || 'movie'}&season=${item.season || 1}&episode=${item.episode || 1}`;
-        openInHub(url, item.title || 'Movy Streaming');
-      } else if (media === 'yt') {
-        const url = `./yt/?v=${encodeURIComponent(item.id)}`;
-        openInHub(url, item.title || 'YouTube Sans Pub');
-      } else if (media === 'zlive') {
-        openInHub(item.url || './live/', item.title || 'Direct TV & Sport');
+    function resumeMediaItem(item) {
+      if (item.media === 'movy') {
+        const query = new URLSearchParams({ id: item.id, type: item.type, season: item.season || 1, episode: item.episode || 1 });
+        openInHub(`https://mohamedguell.github.io/movy/?${query}`, item.title);
+      } else if (item.media === 'yt') {
+        openInHub(`./yt/?v=${encodeURIComponent(item.id)}`, item.title);
       }
     }
 
-    function clearWatchHistory(notifyChildren = true) {
-      if (notifyChildren && !confirm('Voulez-vous réinitialiser votre progression et historique de visionnage ?')) return;
+    function clearWatchHistory(askFirst = true) {
+      if (askFirst && !confirm('Voulez-vous réinitialiser votre progression et votre historique de visionnage ?')) return;
 
       if (activeUser) {
         activeUser.history = { movy: [], yt: [] };
-        const users = getUsers();
-        const idx = users.findIndex(u => u.username === activeUser.username);
-        if (idx !== -1) {
-          users[idx] = activeUser;
-          saveUsers(users);
-        }
+        saveActiveUser();
       }
-
-      localStorage.removeItem('hub_global_watch_v1');
-      localStorage.removeItem('movy_history_v1');
-      localStorage.removeItem('yt_history_v1');
-      localStorage.removeItem('tv_sport_history');
+      try {
+        ['hub_global_watch_v1', 'movy_history_v1', 'yt_history_v1', 'tv_sport_history'].forEach(key => localStorage.removeItem(key));
+      } catch (e) {}
 
       renderContinueWatchingShelf();
-      if (document.getElementById('profile-modal').style.display === 'flex' && activeUser) {
-        renderProfileView();
-      }
+      if (isModalOpen('profile-modal') && activeUser) renderProfileView();
     }
 
-    function launchZLive(external = false) {
-      if (external) {
-        window.open('./live/', '_blank', 'noopener,noreferrer');
-      } else {
-        openInHub('./live/', 'Direct TV & Sport');
-      }
-    }
+    // Messages envoyés par l'application ouverte dans le visualiseur (lecteur YouTube, Movy).
+    // On n'écoute que la page du hub affichée dans ce cadre : un site tiers intégré plus
+    // profondément (lecteur vidéo, émulateur, publicité…) ne peut rien écrire ici.
+    window.addEventListener('message', event => {
+      const frame = $('viewer-frame');
+      if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
 
-    // Window message listener for iframes (Movy & YouTube)
-    window.addEventListener('message', (event) => {
-      if (event.data && event.data.type === 'HUB_RECORD_WATCH') {
-        recordWatchProgress(event.data.media, event.data.item);
-      }
-      if (event.data && event.data.type === 'HUB_RECORD_SCORE') {
-        recordGameScore(event.data.game, event.data.score, event.data.meta);
-      }
-      if (event.data && event.data.type === 'HUB_HISTORY_CLEARED') {
-        clearWatchHistory(false);
-      }
+      if (data.type === 'HUB_RECORD_WATCH') recordWatchProgress(data.media, data.item);
+      else if (data.type === 'HUB_RECORD_SCORE') recordGameScore(data.game, data.score);
+      else if (data.type === 'HUB_HISTORY_CLEARED') clearWatchHistory(false);
     });
 
     // ==========================================
-    // 3. RECORD GAME SCORE / LEADERBOARD
+    // 3. SCORES & CLASSEMENT
     // ==========================================
-    window.recordGameScore = function(game, score, meta = {}) {
-      const playerName = activeUser ? activeUser.username : 'Invité';
-      const lb = getLeaderboard();
-      if (!lb[game]) lb[game] = [];
+    // Appelé directement par les jeux hébergés dans le hub (window.parent.recordGameScore).
+    function recordGameScore(game, rawScore) {
+      if (!Object.prototype.hasOwnProperty.call(GAMES, game)) return;
+      const score = Math.floor(Number(rawScore));
+      if (!Number.isFinite(score) || score <= 0) return;
 
-      lb[game].push({
-        player: playerName,
-        avatar: activeUser?.avatar || '👤',
-        score: score,
-        date: new Date().toLocaleDateString('fr-FR'),
-        meta: meta
+      const entry = sanitizeScoreEntry({
+        player: activeUser ? activeUser.username : 'Invité',
+        avatar: activeUser ? activeUser.avatar : '👤',
+        score,
+        date: new Date().toLocaleDateString('fr-FR')
       });
 
-      // Sort descending
-      lb[game].sort((a, b) => b.score - a.score);
-      lb[game] = lb[game].slice(0, 50); // Keep top 50
-      saveLeaderboard(lb);
-
-      // Update active user personal best
-      if (activeUser) {
-        if (!activeUser.stats) activeUser.stats = {};
-        if (!activeUser.stats[game] || score > activeUser.stats[game]) {
-          activeUser.stats[game] = score;
-          const users = getUsers();
-          const idx = users.findIndex(u => u.username === activeUser.username);
-          if (idx !== -1) {
-            users[idx] = activeUser;
-            saveUsers(users);
-          }
-        }
+      const board = getLeaderboard();
+      if (BEST_ONLY_GAMES.has(game)) {
+        const previous = board[game].find(x => x.player === entry.player);
+        if (previous && previous.score >= entry.score) return;
+        board[game] = board[game].filter(x => x.player !== entry.player);
       }
-    };
+      board[game].push(entry);
+      saveLeaderboard(sanitizeLeaderboard(board));
 
-    // Leaderboard Modal
+      if (activeUser && score > activeUser.stats[game]) {
+        activeUser.stats[game] = score;
+        saveActiveUser();
+      }
+      if (isModalOpen('leaderboard-modal') && activeLbGame === game) renderLeaderboardTable(game);
+      if (isModalOpen('profile-modal') && activeUser) renderProfileView();
+    }
+    window.recordGameScore = recordGameScore;
+
     let activeLbGame = 'tetris';
 
     function openLeaderboardModal() {
       switchLbTab(activeLbGame);
-      document.getElementById('leaderboard-modal').style.display = 'flex';
+      showModal('leaderboard-modal');
     }
 
-    function closeLeaderboardModal() {
-      document.getElementById('leaderboard-modal').style.display = 'none';
-    }
+    function closeLeaderboardModal() { hideModal('leaderboard-modal'); }
 
-    function switchLbTab(game, btn) {
+    function switchLbTab(game) {
       activeLbGame = game;
-      document.querySelectorAll('.lb-tab').forEach(b => {
-        b.classList.toggle('active', b.textContent.toLowerCase().includes(game));
+      document.querySelectorAll('.lb-tab').forEach(tab => {
+        const on = tab.dataset.game === game;
+        tab.classList.toggle('active', on);
+        tab.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       renderLeaderboardTable(game);
     }
 
     function renderLeaderboardTable(game) {
-      const container = document.getElementById('lb-table-container');
-      const lb = getLeaderboard();
-      const records = lb[game] || [];
+      const container = $('lb-table-container');
+      const records = getLeaderboard()[game] || [];
 
       if (records.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding: 30px; color: var(--text-muted); font-size: 0.85rem;">Aucun score enregistré pour ${game.toUpperCase()}. Lancez une partie pour inaugurer le classement !</div>`;
+        container.replaceChildren(el('div', {
+          style: 'text-align:center; padding: 30px; color: var(--text-muted); font-size: 0.85rem;',
+          text: `Aucun score enregistré pour ${GAMES[game]}. Lancez une partie pour inaugurer le classement !`
+        }));
         return;
       }
 
-      let html = `
-        <table class="lb-table">
-          <thead>
-            <tr>
-              <th style="width: 40px;">Rang</th>
-              <th>Joueur</th>
-              <th>Score / Record</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      records.forEach((r, idx) => {
-        let badge = `#${idx + 1}`;
-        if (idx === 0) badge = '🥇';
-        else if (idx === 1) badge = '🥈';
-        else if (idx === 2) badge = '🥉';
-
-        html += `
-          <tr>
-            <td style="font-weight: 700; color: ${idx < 3 ? 'var(--text)' : 'var(--text-muted)'};">${badge}</td>
-            <td><span style="margin-right: 6px;">${r.avatar || '👤'}</span> <b>${escapeHtml(r.player)}</b></td>
-            <td style="font-weight: 600; color: #fff;">${r.score.toLocaleString()}</td>
-            <td style="color: var(--text-muted); font-size: 0.78rem;">${r.date}</td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody></table>`;
-      container.innerHTML = html;
+      const medals = ['🥇', '🥈', '🥉'];
+      const unit = game === 'bhop' ? ' u/s' : '';
+      container.replaceChildren(el('table', { class: 'lb-table' },
+        el('thead', null, el('tr', null,
+          el('th', { style: 'width: 40px;', text: 'Rang' }),
+          el('th', { text: 'Joueur' }),
+          el('th', { text: game === 'bhop' ? 'Vitesse max' : 'Score' }),
+          el('th', { text: 'Date' }))),
+        el('tbody', null, ...records.map((r, i) => el('tr', null,
+          el('td', { style: `font-weight: 700; color: ${i < 3 ? 'var(--text)' : 'var(--text-muted)'};`, text: medals[i] || `#${i + 1}` }),
+          el('td', null, el('span', { style: 'margin-right: 6px;', text: r.avatar }), el('b', { text: r.player })),
+          el('td', { style: 'font-weight: 600; color: #fff;', text: r.score.toLocaleString('fr-FR') + unit }),
+          el('td', { style: 'color: var(--text-muted); font-size: 0.78rem;', text: r.date }))))
+      ));
     }
 
     // ==========================================
-    // 3. GOOGLE DRIVE BACKUP & RESTORE
+    // 4. SAUVEGARDE (transfert maison ↔ bureau)
     // ==========================================
-    function exportToGoogleDrive() {
-      const fullBackup = {
+    function exportBackup() {
+      const backup = {
         app: 'Hub-MohamedGuell',
-        version: '1.0',
+        version: '2.0',
         exportedAt: new Date().toISOString(),
         users: getUsers(),
         leaderboard: getLeaderboard()
       };
-
-      const jsonStr = JSON.stringify(fullBackup, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const filename = `hub_save_backup_${new Date().toISOString().substring(0, 10)}.json`;
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      // Also provide a direct link to open Google Drive for upload
-      setTimeout(() => {
-        const toDrive = confirm("Fichier de sauvegarde exporté avec succès !\n\nSouhaitez-vous ouvrir Google Drive dans un nouvel onglet pour y déposer ce fichier et le conserver en sécurité ?");
-        if (toDrive) {
-          window.open('https://drive.google.com/drive/my-drive', '_blank');
-        }
-      }, 500);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+      const link = el('a', { href: url, download: `hub_sauvegarde_${new Date().toISOString().slice(0, 10)}.json` });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function importSaveFile(e) {
-      const file = e.target.files[0];
+      const input = e.target;
+      const file = input.files[0];
       if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Fichier trop volumineux pour être une sauvegarde du hub.');
+        input.value = '';
+        return;
+      }
 
       const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const data = JSON.parse(evt.target.result);
-          if (data.users && Array.isArray(data.users)) {
-            saveUsers(data.users);
-          }
-          if (data.leaderboard && typeof data.leaderboard === 'object') {
-            saveLeaderboard(data.leaderboard);
-          }
-          alert("Sauvegarde restaurée avec succès ! Tous vos profils, scores et records sont à jour.");
-          
-    if (document.getElementById('profile-modal').style.display === 'flex') {
-            renderProfileView();
-          }
-        } catch (err) {
-          alert("Erreur lors de la lecture du fichier de sauvegarde : format JSON invalide.");
+      reader.onload = () => {
+        input.value = '';
+        let data;
+        try { data = JSON.parse(reader.result); } catch (err) { data = null; }
+        const users = data && sanitizeUsers(data.users);
+        if (!data || typeof data !== 'object' || !users || users.length === 0) {
+          alert('Ce fichier n\'est pas une sauvegarde valide du hub.');
+          return;
         }
+        if (!confirm(`Remplacer les profils et scores de ce navigateur par ceux de la sauvegarde (${users.length} profil${users.length > 1 ? 's' : ''}) ?`)) return;
+
+        saveUsers(users);
+        saveLeaderboard(sanitizeLeaderboard(data.leaderboard));
+        setActiveUser(null);
+        renderAuthView();
+        alert('Sauvegarde restaurée. Reconnectez-vous à votre profil.');
       };
       reader.readAsText(file);
     }
 
     // ==========================================
-    // 4. VIEWER & CATEGORIES
+    // 5. CATALOGUE : CATÉGORIES & RECHERCHE
     // ==========================================
-    function setCategory(cat, element) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      element.classList.add('active');
+    let activeCategory = 'all';
+    let filterText = '';
 
-      const cards = document.querySelectorAll('.app-card');
-      cards.forEach(card => {
-        if (cat === 'all' || card.getAttribute('data-category') === cat) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
+    // « tele » doit trouver « télé » : on compare sans accents ni majuscules.
+    const normalize = text => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+    function indexCards() {
+      document.querySelectorAll('.app-card').forEach(card => {
+        card.dataset.search = normalize((card.dataset.keywords || '') + ' ' + card.textContent);
       });
     }
 
-    function onFilterInput(val) {
-      val = val.toLowerCase().trim();
-      const cards = document.querySelectorAll('.app-card');
-      cards.forEach(card => {
-        const text = (card.getAttribute('data-keywords') || '') + ' ' + card.innerText.toLowerCase();
-        if (!val || text.includes(val)) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
+    function applyFilters() {
+      let shown = 0;
+      document.querySelectorAll('.app-card').forEach(card => {
+        const inCategory = activeCategory === 'all'
+          || (activeCategory === 'local' ? card.dataset.net === 'local' : card.dataset.category === activeCategory);
+        const show = inCategory && (!filterText || card.dataset.search.includes(filterText));
+        card.style.display = show ? 'flex' : 'none';
+        if (show) shown++;
       });
+      $('cards-empty').hidden = shown > 0;
     }
 
+    function setCategory(category, button) {
+      activeCategory = category;
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        const on = tab === button;
+        tab.classList.toggle('active', on);
+        tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      applyFilters();
+    }
+
+    function onFilterInput(value) {
+      filterText = normalize(value).trim();
+      applyFilters();
+    }
+
+    function resetFilters() {
+      $('filter-input').value = '';
+      filterText = '';
+      setCategory('all', document.querySelector('.tab-btn'));
+    }
+
+    // ==========================================
+    // 6. VISUALISEUR D'APPLICATIONS
+    // ==========================================
     // Remplace l'iframe du visualiseur par une neuve : la navigation n'ajoute ainsi aucune
     // entrée à l'historique du navigateur et l'application précédente est libérée de la mémoire.
-    function setViewerFrame(url) {
-      const old = document.getElementById('viewer-frame');
+    function setViewerFrame(url, title) {
+      const old = $('viewer-frame');
       const frame = old.cloneNode(false);
       frame.src = url;
+      frame.title = title || 'Application';
       old.replaceWith(frame);
+      return frame;
     }
 
     function openInHub(url, title) {
       currentViewerUrl = url;
-      document.getElementById('viewer-header-title').textContent = title;
-      setViewerFrame(url);
-      const modal = document.getElementById('viewer-modal');
-      modal.style.display = 'flex';
+      $('viewer-header-title').textContent = title;
+      $('viewer-modal').style.display = 'flex';
       document.body.style.overflow = 'hidden';
+      setViewerFrame(url, title).focus();
     }
 
     function closeViewer() {
-      const modal = document.getElementById('viewer-modal');
-      modal.style.display = 'none';
+      if ($('viewer-modal').style.display !== 'flex') return;
+      $('viewer-modal').style.display = 'none';
       setViewerFrame('about:blank');
       document.body.style.overflow = '';
       currentViewerUrl = '';
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
 
     function toggleViewerFullscreen() {
-      const modal = document.getElementById('viewer-modal');
-      if (!document.fullscreenElement) {
-        modal.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) $('viewer-modal').requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     }
 
     function reloadViewerFrame() {
-      if (currentViewerUrl) setViewerFrame(currentViewerUrl);
+      if (currentViewerUrl) setViewerFrame(currentViewerUrl, $('viewer-header-title').textContent);
     }
 
     function openViewerExternal() {
-      if (currentViewerUrl) {
-        window.open(currentViewerUrl, '_blank', 'noopener,noreferrer');
-      }
+      if (currentViewerUrl) window.open(currentViewerUrl, '_blank', 'noopener,noreferrer');
     }
 
     function closeWelcome() {
-      document.getElementById('welcome').hidden = true;
+      $('welcome').hidden = true;
       try { sessionStorage.setItem('hub_welcome_closed', '1'); } catch (e) {}
     }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    // Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
+    // ==========================================
+    // 7. CLAVIER & DÉMARRAGE
+    // ==========================================
+    window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        const viewer = document.getElementById('viewer-modal');
-        if (viewer.style.display === 'flex') closeViewer();
-        const profile = document.getElementById('profile-modal');
-        if (profile.style.display === 'flex') closeProfileModal();
-        const lb = document.getElementById('leaderboard-modal');
-        if (lb.style.display === 'flex') closeLeaderboardModal();
-      } else if (e.key === '/' && document.activeElement !== document.getElementById('filter-input')) {
+        if (isModalOpen('profile-modal')) closeProfileModal();
+        else if (isModalOpen('leaderboard-modal')) closeLeaderboardModal();
+        else closeViewer();
+      } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(input|textarea|select)$/i.test(e.target.tagName || '')) {
         e.preventDefault();
-        const input = document.getElementById('filter-input');
-        input.focus();
-        input.select();
+        $('filter-input').focus();
+        $('filter-input').select();
       }
     });
 
-    // Start
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initUser);
-    } else {
-      initUser();
-    }
+    // Un clic sur le fond assombri ferme la fenêtre.
+    ['profile-modal', 'leaderboard-modal'].forEach(id => {
+      $(id).addEventListener('mousedown', e => { if (e.target.id === id) hideModal(id); });
+    });
+
+    indexCards();
+    initUser();
+    loadSharedProfiles();
   </script>
 </body>
 </html>
