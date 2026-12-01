@@ -1,0 +1,105 @@
+rules_version = '2';
+
+// Règles de sécurité de la base Firestore du Hub (projet Google Cloud, offre gratuite).
+//
+// Le site n'a pas de serveur : c'est le navigateur qui lit et écrit directement, sans
+// compte Google. Tout repose donc sur ces règles.
+//
+//   profiles/{id}   annuaire public (pseudo, avatar, sel) → alimente le menu de connexion
+//   board/{id}      scores publics → classement
+//   vault/{secret}  données privées d'un profil ; le nom du document est dérivé du mot de
+//                   passe : le connaître, c'est pouvoir le lire. Impossible à lister.
+//   keys/{id}       empreinte de la clé d'écriture du profil, jamais lisible
+//   tickets/{id}    preuve du mot de passe, réécrite à chaque modification, jamais lisible
+//
+// Toute écriture sur un profil doit être accompagnée, dans la même transaction, d'un
+// « ticket » contenant la clé d'écriture (dérivée du mot de passe) : sans le mot de
+// passe, on ne peut ni modifier ni supprimer le profil ou les scores de quelqu'un.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isHex(value, size) {
+      return value is string && value.size() == size && value.matches('^[0-9a-f]+$');
+    }
+
+    function isScore(value) {
+      return value is int && value >= 0 && value <= 1000000000000;
+    }
+
+    // Vrai si cette transaction contient un ticket valide pour ce profil.
+    function hasTicket(id) {
+      return getAfter(/databases/$(database)/documents/tickets/$(id)).data.at == request.time;
+    }
+
+    // Empreinte attendue : celle du profil existant, ou celle créée dans cette transaction.
+    function writeHash(id) {
+      return exists(/databases/$(database)/documents/keys/$(id))
+        ? get(/databases/$(database)/documents/keys/$(id)).data.writeHash
+        : getAfter(/databases/$(database)/documents/keys/$(id)).data.writeHash;
+    }
+
+    match /profiles/{id} {
+      allow get, list: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'nameKey', 'avatar', 'salt', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
+        && request.resource.data.nameKey is string
+        && request.resource.data.nameKey.size() >= 1 && request.resource.data.nameKey.size() <= 30
+        && id == request.resource.data.nameKey.toUtf8().toHexString().lower()
+        && request.resource.data.avatar in ['🥷', '👾', '🏄', '🚀', '👑', '👤']
+        && isHex(request.resource.data.salt, 32)
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/keys/$(id))
+        && hasTicket(id);
+      allow update: if false;
+      allow delete: if hasTicket(id);
+    }
+
+    match /keys/{id} {
+      allow read: if false;
+      allow create: if request.resource.data.keys().hasOnly(['writeHash'])
+        && isHex(request.resource.data.writeHash, 64)
+        && existsAfter(/databases/$(database)/documents/profiles/$(id));
+      allow update: if false;
+      allow delete: if hasTicket(id);
+    }
+
+    match /tickets/{id} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['key', 'at'])
+        && request.resource.data.at == request.time
+        && isHex(request.resource.data.key, 64)
+        && hashing.sha256(request.resource.data.key).toHexString().lower() == writeHash(id);
+      allow delete: if false;
+    }
+
+    match /board/{id} {
+      allow get, list: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'avatar', 'scores', 'updatedAt'])
+        && request.resource.data.name == getAfter(/databases/$(database)/documents/profiles/$(id)).data.name
+        && request.resource.data.avatar == getAfter(/databases/$(database)/documents/profiles/$(id)).data.avatar
+        && request.resource.data.scores is map
+        && request.resource.data.scores.keys().hasOnly(['tetris', '2048', 'bhop'])
+        && isScore(request.resource.data.scores.get('tetris', 0))
+        && isScore(request.resource.data.scores.get('2048', 0))
+        && isScore(request.resource.data.scores.get('bhop', 0))
+        && request.resource.data.updatedAt == request.time
+        && hasTicket(id);
+      allow delete: if hasTicket(id);
+    }
+
+    match /vault/{secret} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isHex(secret, 64)
+        && request.resource.data.keys().hasOnly(['profile', 'data', 'updatedAt'])
+        && request.resource.data.profile is string
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 300000
+        && request.resource.data.updatedAt == request.time
+        && hasTicket(request.resource.data.profile);
+      allow delete: if hasTicket(resource.data.profile);
+    }
+  }
+}

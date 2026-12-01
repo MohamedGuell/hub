@@ -1016,14 +1016,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .backup-box {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-    .backup-box h3 { font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    .backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .backup-actions .btn { flex: none; font-size: 0.74rem; padding: 6px 10px; cursor: pointer; margin: 0; }
     :focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -1592,15 +1584,14 @@
             <button class="btn btn-subtle" id="tab-register-btn" onclick="toggleAuthTab('register')">Créer un profil</button>
           </div>
 
-          <p class="form-hint" id="auth-empty" hidden>Aucun profil dans ce navigateur pour l'instant. Créez le vôtre ci-dessous, ou importez une sauvegarde faite sur un autre poste.</p>
+          <p class="form-hint" id="auth-notice" style="margin: 0 0 12px;" hidden></p>
 
           <!-- Connexion : choisir son profil dans la liste, puis saisir le mot de passe -->
           <form id="login-form" onsubmit="handleLogin(event)">
             <div class="form-group" style="margin-bottom: 12px;">
               <label for="login-profile-select">Votre profil</label>
-              <select id="login-profile-select" onchange="onLoginProfileChange()"></select>
+              <select id="login-profile-select"></select>
             </div>
-            <p class="form-hint" id="login-hint" hidden>Ce profil n'a pas encore été utilisé sur ce navigateur : le mot de passe que vous saisissez sera celui de ce profil sur cet appareil.</p>
             <div class="form-group" style="margin-bottom: 16px;">
               <label for="login-password">Mot de passe</label>
               <input type="password" id="login-password" placeholder="Votre mot de passe…" autocomplete="current-password" required>
@@ -1628,7 +1619,7 @@
               <label for="reg-password">Mot de passe</label>
               <input type="password" id="reg-password" placeholder="Définir un mot de passe…" autocomplete="new-password" required>
             </div>
-            <p class="form-hint" style="margin-top: 0;">Il sépare simplement les profils sur ce poste : n'y mettez pas un mot de passe que vous utilisez ailleurs.</p>
+            <p class="form-hint" style="margin-top: 0;">Le profil est enregistré dans le cloud et se retrouve sur tous vos appareils. Choisissez un mot de passe que vous n'utilisez pas ailleurs : il ne peut pas être récupéré en cas d'oubli.</p>
             <button type="submit" class="btn btn-solid" style="width: 100%;">Créer et activer le profil</button>
           </form>
         </div>
@@ -1670,8 +1661,8 @@
           <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
             <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0;"></div>
             <div style="font-size: 0.8rem; color: #d1fae5;">
-              <b>Scores et historique enregistrés dans ce navigateur</b><br>
-              <span style="font-size: 0.72rem; color: #a7f3d0;">Rien n'est envoyé ailleurs. Pour les retrouver sur un autre poste, utilisez la sauvegarde ci-dessous.</span>
+              <b>Scores, historique et favoris enregistrés dans le cloud</b><br>
+              <span style="font-size: 0.72rem; color: #a7f3d0;">Connectez-vous à ce profil sur n'importe quel appareil pour tout retrouver.</span>
             </div>
           </div>
 
@@ -1685,20 +1676,8 @@
               <!-- Populated dynamically -->
             </div>
           </div>
-        </div>
 
-        <!-- Sauvegarde : seul moyen de passer ses profils et scores d'un poste à l'autre -->
-        <div class="backup-box">
-          <h3>Sauvegarde &amp; autres appareils</h3>
-          <p class="form-hint" style="margin: 0 0 10px;">Exportez un fichier ici, importez-le sur l'autre poste (maison ↔ bureau). « Publier la liste » fait apparaître vos pseudos dans le menu de connexion sur tous les appareils.</p>
-          <div class="backup-actions">
-            <button class="btn btn-subtle" onclick="exportBackup()">Exporter</button>
-            <label class="btn btn-subtle">
-              Importer
-              <input type="file" id="import-file-input" accept=".json,application/json" style="display: none;" onchange="importSaveFile(event)">
-            </label>
-            <button class="btn btn-subtle" onclick="shareProfilesList()">Publier la liste des profils</button>
-          </div>
+          <button class="link-btn" style="align-self: flex-start; font-size: 0.74rem; color: var(--text-secondary);" onclick="deleteProfile()">Supprimer ce profil…</button>
         </div>
       </div>
     </div>
@@ -1766,24 +1745,30 @@
     'use strict';
 
     // ==========================================
-    // 1. STOCKAGE, NETTOYAGE DES DONNÉES, PROFILS
+    // 1. OUTILS, NETTOYAGE DES DONNÉES
     // ==========================================
-    // Tout est enregistré dans le navigateur (localStorage) : rien ne quitte ce poste,
-    // et rien n'est partagé entre deux ordinateurs sans passer par l'export / import.
-    const STORAGE_KEY_PROFILES = 'hub_users_v1';
-    const STORAGE_KEY_ACTIVE = 'hub_active_user_v1';
-    const STORAGE_KEY_SCORES = 'hub_leaderboard_v1';
-    const STORAGE_KEY_WATCH = 'hub_global_watch_v1';
-    const STORAGE_KEY_LAST = 'hub_last_user_v1';
-
     const AVATARS = ['🥷', '👾', '🏄', '🚀', '👑', '👤'];
     const GAMES = { tetris: 'Tetris', '2048': '2048', bhop: 'Bunny Hop' };
-    const BEST_ONLY_GAMES = new Set(['bhop']);     // un record par joueur plutôt qu'une ligne par partie
     const PBKDF2_ITERATIONS = 150000;
 
-    let activeUser = null;
+    // Ce que le navigateur garde en local.
+    const KEY_SESSION = 'hub_session_v2';          // profil connecté sur ce navigateur
+    const KEY_OWNER = 'hub_data_owner_v2';         // à quel profil appartiennent les historiques locaux
+    const KEY_DIRECTORY = 'hub_profiles_cache_v2'; // copie de l'annuaire (affichage immédiat du menu)
+    const KEY_BOARD = 'hub_board_cache_v2';        // copie du classement
+    const KEY_GUEST_SCORES = 'hub_guest_scores_v2';
+    const KEY_LAST = 'hub_last_user_v1';
+    const KEY_LEGACY_USERS = 'hub_users_v1';       // anciens profils (avant le cloud), repris à la connexion
+
+    // Données des applications, rattachées au profil et synchronisées avec lui.
+    const KEY_YT_HISTORY = 'yt_history_v1';
+    const KEY_YT_FAVS = 'hubyt_favs_v1';
+    const KEY_YT_PROGRESS = 'hubyt_progress_v1';
+    const KEY_MOVY_HISTORY = 'movy_history_v1';
+    const SYNC_KEYS = [KEY_YT_HISTORY, KEY_YT_FAVS, KEY_YT_PROGRESS, KEY_MOVY_HISTORY];
+
+    let activeUser = null;       // { id, name, avatar, readKey, writeKey, stats, vaultTime }
     let currentViewerUrl = '';
-    let sharedProfiles = [];      // pseudos publiés dans profiles.json (visibles sur tous les appareils)
 
     const $ = id => document.getElementById(id);
 
@@ -1798,6 +1783,14 @@
 
     function writeJson(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function readText(key) {
+      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+
+    function removeKeys(...keys) {
+      try { keys.forEach(key => localStorage.removeItem(key)); } catch (e) {}
     }
 
     // Petit constructeur d'éléments : le texte passe toujours par textContent,
@@ -1821,8 +1814,7 @@
     }
 
     /* ---------- Nettoyage de tout ce qui vient de l'extérieur ---------- */
-    // (messages des applications ouvertes dans le hub, fichier de sauvegarde importé,
-    //  anciennes données déjà présentes dans le navigateur)
+    // (cloud, messages des applications ouvertes dans le hub, données déjà présentes ici)
     function cleanText(value, max) {
       if (typeof value !== 'string' && typeof value !== 'number') return '';
       return String(value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
@@ -1848,172 +1840,416 @@
       }
     }
 
-    function sanitizeWatchItem(media, item) {
-      if (!item || typeof item !== 'object') return null;
-      const base = {
-        title: cleanText(item.title, 200),
+    const isHex = (value, size) => typeof value === 'string' && value.length === size && /^[0-9a-f]+$/.test(value);
+
+    function sanitizeYtItem(item) {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(item.id)) return null;
+      const channelId = cleanText(item.channelId, 40);
+      return {
+        id: item.id,
+        title: cleanText(item.title, 200) || 'Vidéo YouTube',
+        uploader: cleanText(item.uploader, 100),
+        channelId: /^[\w-]*$/.test(channelId) ? channelId : '',
+        duration: clampInt(item.duration, 0, 1e7, 0),
+        live: item.live === true,
+        thumb: `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`,
         date: cleanDate(item.date),
-        timestamp: clampInt(item.timestamp, 0, 8640000000000000, Date.now())
+        timestamp: clampInt(item.timestamp, 0, 8640000000000000, 0)
       };
-      if (media === 'yt') {
-        if (typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(item.id)) return null;
-        return Object.assign(base, {
-          id: item.id,
-          title: base.title || 'Vidéo YouTube',
-          uploader: cleanText(item.uploader, 100),
-          thumb: `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`
-        });
-      }
-      if (media === 'movy') {
-        const id = cleanText(item.id, 20);
-        if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
-        const isTv = item.type === 'tv';
-        return Object.assign(base, {
-          id,
-          title: base.title || 'Film',
-          type: isTv ? 'tv' : 'movie',
-          season: isTv ? clampInt(item.season, 1, 999, 1) : null,
-          episode: isTv ? clampInt(item.episode, 1, 9999, 1) : null,
-          poster: safeHttpsUrl(item.poster)
-        });
-      }
-      return null;
     }
 
-    function sanitizeWatchList(media, list) {
-      return (Array.isArray(list) ? list : []).map(x => sanitizeWatchItem(media, x)).filter(Boolean).slice(0, 30);
-    }
-
-    function sanitizeScoreEntry(entry) {
-      if (!entry || typeof entry !== 'object') return null;
-      const score = Math.floor(Number(entry.score));
-      if (!Number.isFinite(score) || score < 0) return null;
+    function sanitizeMovyItem(item) {
+      if (!item || typeof item !== 'object') return null;
+      const id = cleanText(item.id, 20);
+      if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
+      const isTv = item.type === 'tv';
       return {
-        player: cleanText(entry.player, 30) || 'Invité',
-        avatar: AVATARS.includes(entry.avatar) ? entry.avatar : '👤',
-        score: Math.min(score, 1e12),
-        date: cleanDate(entry.date)
+        id,
+        title: cleanText(item.title, 200) || 'Film',
+        type: isTv ? 'tv' : 'movie',
+        season: isTv ? clampInt(item.season, 1, 999, 1) : null,
+        episode: isTv ? clampInt(item.episode, 1, 9999, 1) : null,
+        poster: safeHttpsUrl(item.poster),
+        date: cleanDate(item.date),
+        timestamp: clampInt(item.timestamp, 0, 8640000000000000, 0)
       };
     }
 
-    function sanitizeLeaderboard(raw) {
-      const board = {};
-      for (const game in GAMES) {
-        const list = raw && Array.isArray(raw[game]) ? raw[game] : [];
-        board[game] = list.map(sanitizeScoreEntry).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 50);
-      }
-      return board;
+    const sanitizeList = (list, clean, max) => (Array.isArray(list) ? list : []).map(clean).filter(Boolean).slice(0, max);
+
+    function sanitizeProgress(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object') return out;
+      Object.keys(raw).filter(id => /^[A-Za-z0-9_-]{11}$/.test(id)).slice(0, 120).forEach(id => {
+        const p = raw[id];
+        if (!p || typeof p !== 'object') return;
+        out[id] = { t: clampInt(p.t, 0, 1e7, 0), d: clampInt(p.d, 0, 1e7, 0), at: clampInt(p.at, 0, 8640000000000000, 0) };
+      });
+      return out;
     }
 
-    function sanitizeUser(user) {
-      if (!user || typeof user !== 'object') return null;
-      const username = cleanText(user.username, 30);
-      if (!username || typeof user.passwordHash !== 'string' || !/^[0-9a-f]{64}$/.test(user.passwordHash)) return null;
-      const salted = user.passwordAlgo === 'pbkdf2' && typeof user.passwordSalt === 'string' && /^[0-9a-f]{32}$/.test(user.passwordSalt);
-      const stats = user.stats && typeof user.stats === 'object' ? user.stats : {};
-      const history = user.history && typeof user.history === 'object' ? user.history : {};
+    function sanitizeStats(raw) {
+      const stats = {};
+      for (const game in GAMES) stats[game] = clampInt(raw && raw[game], 0, 1e12, 0);
+      return stats;
+    }
+
+    // Format des données d'un profil (c'est ce qui est stocké dans son coffre).
+    function sanitizeData(raw) {
+      const data = raw && typeof raw === 'object' ? raw : {};
       return {
-        username,
-        avatar: AVATARS.includes(user.avatar) ? user.avatar : '👤',
-        passwordHash: user.passwordHash,
-        passwordSalt: salted ? user.passwordSalt : '',
-        passwordAlgo: salted ? 'pbkdf2' : '',
-        createdAt: cleanText(user.createdAt, 40),
-        stats: {
-          tetris: clampInt(stats.tetris, 0, 1e12, 0),
-          '2048': clampInt(stats['2048'], 0, 1e12, 0),
-          bhop: clampInt(stats.bhop, 0, 1e12, 0)
-        },
-        history: {
-          movy: sanitizeWatchList('movy', history.movy),
-          yt: sanitizeWatchList('yt', history.yt)
-        }
+        stats: sanitizeStats(data.stats),
+        ytHistory: sanitizeList(data.ytHistory, sanitizeYtItem, 60),
+        ytFavs: sanitizeList(data.ytFavs, sanitizeYtItem, 200),
+        ytProgress: sanitizeProgress(data.ytProgress),
+        movyHistory: sanitizeList(data.movyHistory, sanitizeMovyItem, 30)
       };
     }
 
-    function sanitizeUsers(raw) {
-      const seen = new Set();
-      return (Array.isArray(raw) ? raw : []).map(sanitizeUser).filter(u => {
-        if (!u || seen.has(u.username.toLowerCase())) return false;
-        seen.add(u.username.toLowerCase());
-        return true;
-      }).slice(0, 50);
-    }
-
-    const getUsers = () => sanitizeUsers(readJson(STORAGE_KEY_PROFILES, []));
-    const saveUsers = users => writeJson(STORAGE_KEY_PROFILES, users);
-    const getLeaderboard = () => sanitizeLeaderboard(readJson(STORAGE_KEY_SCORES, {}));
-    const saveLeaderboard = board => writeJson(STORAGE_KEY_SCORES, board);
-
-    function saveActiveUser() {
-      if (!activeUser) return;
-      const users = getUsers();
-      const index = users.findIndex(u => u.username === activeUser.username);
-      if (index === -1) return;
-      users[index] = activeUser;
-      saveUsers(users);
-    }
-
-    /* ---------- Mots de passe ---------- */
-    // Le mot de passe ne sert qu'à séparer les profils sur un poste partagé. Il est dérivé
-    // avec un sel propre à chaque profil (PBKDF2) ; les anciens profils (SHA-256 simple)
-    // sont convertis à leur prochaine connexion.
     const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('');
     const fromHex = hex => new Uint8Array((hex.match(/.{2}/g) || []).map(b => parseInt(b, 16)));
 
-    async function legacyHash(password) {
-      return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)));
+    // ==========================================
+    // 2. CLOUD : base Firestore (Google Cloud, offre gratuite)
+    // ==========================================
+    // Le navigateur parle directement à la base, sans serveur ni compte Google. Les règles
+    // du dépôt (firestore.rules) décident de ce qui est permis :
+    //   profiles  annuaire public (pseudo, avatar)            → menu de connexion
+    //   board     scores publics                              → classement
+    //   vault     données privées ; l'adresse du document est dérivée du mot de passe
+    //   keys / tickets  preuve du mot de passe exigée pour toute écriture (jamais lisibles)
+    const CLOUD_PROJECT = 'hub-profils-76fa9e';
+    const CLOUD_DOCS = `projects/${CLOUD_PROJECT}/databases/(default)/documents`;
+    const CLOUD_URL = `https://firestore.googleapis.com/v1/${CLOUD_DOCS}`;
+
+    const fsValue = v => typeof v === 'string' ? { stringValue: v }
+      : typeof v === 'number' ? { integerValue: String(Math.floor(v)) }
+      : { mapValue: { fields: fsFields(v) } };
+    const fsFields = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fsValue(v)]));
+    function fsRead(value) {
+      if (!value || typeof value !== 'object') return null;
+      if ('stringValue' in value) return value.stringValue;
+      if ('integerValue' in value) return Number(value.integerValue);
+      if ('mapValue' in value) return fsObject(value.mapValue.fields);
+      return null;
     }
+    const fsObject = fields => Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, fsRead(v)]));
+    const docName = (collection, id) => `${CLOUD_DOCS}/${collection}/${id}`;
+    const serverTime = field => [{ fieldPath: field, setToServerValue: 'REQUEST_TIME' }];
 
-    async function derivePassword(password, saltHex) {
-      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: PBKDF2_ITERATIONS }, key, 256);
-      return toHex(bits);
-    }
-
-    async function setPassword(user, password) {
-      user.passwordSalt = toHex(crypto.getRandomValues(new Uint8Array(16)));
-      user.passwordHash = await derivePassword(password, user.passwordSalt);
-      user.passwordAlgo = 'pbkdf2';
-    }
-
-    async function checkPassword(user, password) {
-      if (user.passwordAlgo === 'pbkdf2') return (await derivePassword(password, user.passwordSalt)) === user.passwordHash;
-      return (await legacyHash(password)) === user.passwordHash;
-    }
-
-    /* ---------- Profils ---------- */
-    function initUser() {
-      // Ménage des anciennes clés de l'historique « direct », qui n'est plus conservé.
-      try { localStorage.removeItem('tv_sport_history'); } catch (e) {}
-
-      const savedUsername = readStoredActiveName();
-      activeUser = savedUsername ? (getUsers().find(u => u.username === savedUsername) || null) : null;
-      updateNavProfileUI();
-      renderContinueWatchingShelf();
-    }
-
-    function readStoredActiveName() {
-      try { return localStorage.getItem(STORAGE_KEY_ACTIVE) || ''; } catch (e) { return ''; }
-    }
-
-    function setActiveUser(user) {
-      activeUser = user;
+    async function cloudFetch(path, options) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       try {
-        if (user) {
-          localStorage.setItem(STORAGE_KEY_ACTIVE, user.username);
-          localStorage.setItem(STORAGE_KEY_LAST, user.username);
-        } else {
-          localStorage.removeItem(STORAGE_KEY_ACTIVE);
+        const res = await fetch(CLOUD_URL + path, Object.assign({ signal: ctrl.signal }, options));
+        const body = await res.json().catch(() => null);
+        if (!res.ok) {
+          const err = new Error((body && body.error && body.error.message) || 'HTTP ' + res.status);
+          err.status = res.status;
+          err.code = (body && body.error && body.error.status) || '';
+          throw err;
         }
-      } catch (e) {}
+        return body || {};
+      } catch (e) {
+        if (!e.status) e.offline = true;      // réseau coupé, pare-feu, délai dépassé
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const cloudCommit = (writes, keepalive) => cloudFetch(':commit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes }),
+      keepalive: !!keepalive
+    });
+
+    /* ---------- Clés dérivées du mot de passe ---------- */
+    // Le mot de passe ne quitte jamais le navigateur. On en dérive deux clés : l'une donne
+    // l'adresse du coffre (lecture), l'autre sert de preuve pour écrire.
+    async function deriveKeys(password, saltHex) {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: PBKDF2_ITERATIONS }, material, 512));
+      return { readKey: toHex(bits.slice(0, 32)), writeKey: toHex(bits.slice(32)) };
+    }
+
+    const sha256Hex = async text => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+    const profileId = name => toHex(new TextEncoder().encode(name.toLowerCase()));
+
+    /* ---------- Écritures élémentaires ---------- */
+    const ticketWrite = user => ({ update: { name: docName('tickets', user.id), fields: fsFields({ key: user.writeKey }) }, updateTransforms: serverTime('at') });
+    const boardWrite = user => ({
+      update: { name: docName('board', user.id), fields: fsFields({ name: user.name, avatar: user.avatar, scores: user.stats }) },
+      updateTransforms: serverTime('updatedAt')
+    });
+    const vaultWrite = (user, json) => ({
+      update: { name: docName('vault', user.readKey), fields: fsFields({ profile: user.id, data: json }) },
+      updateTransforms: serverTime('updatedAt')
+    });
+
+    /* ---------- Annuaire des profils ---------- */
+    let directory = [];              // [{ id, name, avatar, salt }]
+    let directoryState = 'loading';  // 'loading' | 'ok' | 'offline'
+
+    function sanitizeDirectory(list) {
+      const seen = new Set();
+      return (Array.isArray(list) ? list : []).map(p => {
+        if (!p || !/^[0-9a-f]{2,240}$/.test(p.id || '') || !isHex(p.salt, 32) || seen.has(p.id)) return null;
+        const name = cleanText(p.name, 30);
+        if (!name) return null;
+        seen.add(p.id);
+        return { id: p.id, name, avatar: AVATARS.includes(p.avatar) ? p.avatar : '👤', salt: p.salt };
+      }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })).slice(0, 300);
+    }
+
+    // Chargé seulement à l'ouverture de la fenêtre de connexion : la page d'accueil
+    // ne contacte aucun serveur tant qu'on n'utilise pas de profil.
+    async function loadDirectory() {
+      directoryState = 'loading';
+      try {
+        const res = await cloudFetch('/profiles?pageSize=300');
+        directory = sanitizeDirectory((res.documents || []).map(doc => Object.assign(fsObject(doc.fields), { id: doc.name.split('/').pop() })));
+        writeJson(KEY_DIRECTORY, directory);
+        directoryState = 'ok';
+      } catch (e) {
+        directoryState = 'offline';
+      }
+      if (isModalOpen('profile-modal') && !activeUser) renderAuthView();
+    }
+
+    // ==========================================
+    // 3. PROFILS : connexion, création, synchronisation
+    // ==========================================
+    function sanitizeSession(raw) {
+      if (!raw || typeof raw !== 'object' || !/^[0-9a-f]{2,240}$/.test(raw.id || '') || !isHex(raw.readKey, 64) || !isHex(raw.writeKey, 64)) return null;
+      const name = cleanText(raw.name, 30);
+      if (!name) return null;
+      return {
+        id: raw.id,
+        name,
+        avatar: AVATARS.includes(raw.avatar) ? raw.avatar : '👤',
+        readKey: raw.readKey,
+        writeKey: raw.writeKey,
+        stats: sanitizeStats(raw.stats),
+        vaultTime: cleanText(raw.vaultTime, 40),
+        pushedSig: cleanText(raw.pushedSig, 40)
+      };
+    }
+
+    const saveSession = () => { if (activeUser) writeJson(KEY_SESSION, activeUser); };
+
+    /* ---------- Données locales ↔ données du profil ---------- */
+    function collectLocalData(stats) {
+      return sanitizeData({
+        stats,
+        ytHistory: readJson(KEY_YT_HISTORY, []),
+        ytFavs: readJson(KEY_YT_FAVS, []),
+        ytProgress: readJson(KEY_YT_PROGRESS, {}),
+        movyHistory: readJson(KEY_MOVY_HISTORY, [])
+      });
+    }
+
+    function applyLocalData(data) {
+      writeJson(KEY_YT_HISTORY, data.ytHistory);
+      writeJson(KEY_YT_FAVS, data.ytFavs);
+      writeJson(KEY_YT_PROGRESS, data.ytProgress);
+      writeJson(KEY_MOVY_HISTORY, data.movyHistory);
+    }
+
+    // Réunit deux versions (deux appareils, ou invité + profil) sans rien perdre.
+    function mergeData(a, b) {
+      const byRecency = (list, key, max) => {
+        const map = new Map();
+        list.forEach(item => {
+          const k = key(item), previous = map.get(k);
+          if (!previous || item.timestamp > previous.timestamp) map.set(k, item);
+        });
+        return [...map.values()].sort((x, y) => y.timestamp - x.timestamp).slice(0, max);
+      };
+      const favIds = new Set(a.ytFavs.map(x => x.id));
+      const progress = Object.assign({}, b.ytProgress);
+      for (const id in a.ytProgress) if (!progress[id] || a.ytProgress[id].at >= progress[id].at) progress[id] = a.ytProgress[id];
+      const stats = {};
+      for (const game in GAMES) stats[game] = Math.max(a.stats[game], b.stats[game]);
+      return sanitizeData({
+        stats,
+        ytHistory: byRecency([...a.ytHistory, ...b.ytHistory], x => x.id, 60),
+        ytFavs: a.ytFavs.concat(b.ytFavs.filter(x => !favIds.has(x.id))),
+        ytProgress: progress,
+        movyHistory: byRecency([...a.movyHistory, ...b.movyHistory], x => `${x.id}|${x.season}|${x.episode}`, 30)
+      });
+    }
+
+    function parseVault(doc) {
+      let data = null;
+      try { data = JSON.parse(fsObject(doc.fields).data); } catch (e) {}
+      return sanitizeData(data);
+    }
+
+    /* ---------- Synchronisation ---------- */
+    let syncState = 'guest';       // 'guest' | 'synced' | 'saving' | 'offline'
+    let pushTimer = null;
+    let pushing = false;
+
+    // Empreinte courte d'un contenu : sert à savoir si ce qui est ici est déjà dans le cloud.
+    function signature(text) {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+      return text.length + ':' + h;
+    }
+
+    function setSyncState(state) {
+      syncState = state;
+      const labels = {
+        guest: 'Sans profil : données de ce navigateur uniquement',
+        synced: 'Profil synchronisé avec le cloud',
+        saving: 'Enregistrement dans le cloud…',
+        offline: 'Cloud injoignable : enregistré ici, envoi dès que possible'
+      };
+      $('footer-sync-status').textContent = labels[state];
+      $('profile-status-display').textContent = labels[state];
+      document.querySelector('footer .indicator-dot').style.background = state === 'offline' ? 'var(--gold)' : state === 'guest' ? 'var(--text-muted)' : 'var(--green)';
+    }
+
+    function schedulePush(delay = 1200) {
+      if (!activeUser) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushNow, delay);
+    }
+
+    async function pushNow(keepalive) {
+      clearTimeout(pushTimer);
+      const user = activeUser;
+      if (!user || pushing) { if (user) schedulePush(2000); return; }
+      const json = JSON.stringify(collectLocalData(user.stats));
+      if (signature(json) === user.pushedSig) { setSyncState('synced'); return; }
+
+      pushing = true;
+      setSyncState('saving');
+      try {
+        const vault = vaultWrite(user, json);
+        if (user.vaultTime) vault.currentDocument = { updateTime: user.vaultTime };
+        const res = await cloudCommit([ticketWrite(user), vault, boardWrite(user)], keepalive === true);
+        user.vaultTime = (res.writeResults && res.writeResults[1] && res.writeResults[1].updateTime) || '';
+        user.pushedSig = signature(json);
+        if (activeUser === user) { saveSession(); setSyncState('synced'); }
+      } catch (e) {
+        if (activeUser !== user) return;
+        if (e.offline) {
+          setSyncState('offline');
+          schedulePush(30000);
+        } else if (e.code === 'FAILED_PRECONDITION' || e.code === 'ABORTED' || e.status === 409) {
+          // Le profil a été modifié depuis un autre appareil : on réunit les deux versions.
+          pushing = false;
+          await syncFromCloud();
+          return;
+        } else if (e.status === 403 || e.status === 404) {
+          // Profil supprimé ou mot de passe changé ailleurs : cette session n'est plus valable.
+          endSession();
+          alert('Ce profil n\'est plus accessible depuis cet appareil. Reconnectez-vous.');
+        } else {
+          setSyncState('offline');
+          schedulePush(60000);
+        }
+      } finally {
+        pushing = false;
+      }
+    }
+
+    // Récupère la version du cloud. Si rien n'a changé ici depuis le dernier envoi, elle
+    // remplace la copie locale ; sinon les deux versions sont réunies puis renvoyées.
+    async function syncFromCloud() {
+      const user = activeUser;
+      if (!user) return;
+      try {
+        const doc = await cloudFetch('/vault/' + user.readKey);
+        if (activeUser !== user) return;
+        const cloud = parseVault(doc);
+        const cloudJson = JSON.stringify(cloud);
+        const local = collectLocalData(user.stats);
+        const clean = signature(JSON.stringify(local)) === user.pushedSig;
+        const result = clean ? cloud : mergeData(local, cloud);
+        user.stats = result.stats;
+        user.vaultTime = doc.updateTime || '';
+        user.pushedSig = signature(cloudJson);
+        applyLocalData(result);
+        saveSession();
+        refreshProfileViews();
+        if (JSON.stringify(result) === cloudJson) setSyncState('synced');
+        else schedulePush(200);
+      } catch (e) {
+        if (activeUser !== user) return;
+        if (e.status === 404) {
+          endSession();
+          alert('Ce profil n\'existe plus ou son mot de passe a changé. Reconnectez-vous.');
+        } else {
+          setSyncState('offline');
+          schedulePush(30000);
+        }
+      }
+    }
+
+    function refreshProfileViews() {
       updateNavProfileUI();
       renderContinueWatchingShelf();
+      if (isModalOpen('profile-modal')) activeUser ? renderProfileView() : renderAuthView();
+    }
+
+    /* ---------- Ouverture / fermeture de session ---------- */
+    function startSession(profile, keys, cloudData, vaultTime) {
+      // Ce qui a été fait ici sans profil (owner vide) est repris ; les restes d'un autre profil non.
+      const owner = readText(KEY_OWNER);
+      const guestScores = sanitizeStats(readJson(KEY_GUEST_SCORES, {}));
+      const data = owner ? cloudData : mergeData(cloudData, collectLocalData(guestScores));
+
+      activeUser = {
+        id: profile.id, name: profile.name, avatar: profile.avatar, readKey: keys.readKey, writeKey: keys.writeKey,
+        stats: data.stats, vaultTime: vaultTime || '', pushedSig: signature(JSON.stringify(cloudData))
+      };
+      applyLocalData(data);
+      try { localStorage.setItem(KEY_OWNER, profile.id); localStorage.setItem(KEY_LAST, profile.id); } catch (e) {}
+      removeKeys(KEY_GUEST_SCORES);
+      saveSession();
+      setSyncState('synced');
+      refreshProfileViews();
+      if (signature(JSON.stringify(data)) !== activeUser.pushedSig) schedulePush(200);
+    }
+
+    function endSession() {
+      clearTimeout(pushTimer);
+      activeUser = null;
+      // Les données du profil sont dans le cloud : on ne laisse rien sur un poste partagé.
+      removeKeys(KEY_SESSION, KEY_OWNER, ...SYNC_KEYS);
+      setSyncState('guest');
+      refreshProfileViews();
+    }
+
+    async function resumeSession() {
+      // Ménage des anciennes clés qui ne servent plus.
+      removeKeys('tv_sport_history', 'hub_active_user_v1', 'hub_global_watch_v1', 'hub_leaderboard_v1');
+
+      activeUser = sanitizeSession(readJson(KEY_SESSION, null));
+      if (!activeUser) {
+        // Des données rattachées à un profil sans session ouverte : on les retire.
+        if (readText(KEY_OWNER)) removeKeys(KEY_OWNER, ...SYNC_KEYS);
+        removeKeys(KEY_SESSION);
+        setSyncState('guest');
+        refreshProfileViews();
+        return;
+      }
+      if (readText(KEY_OWNER) !== activeUser.id) {
+        removeKeys(...SYNC_KEYS);
+        try { localStorage.setItem(KEY_OWNER, activeUser.id); } catch (e) {}
+      }
+      setSyncState('saving');
+      refreshProfileViews();
+      await syncFromCloud();
     }
 
     function updateNavProfileUI() {
       $('profile-nav-btn').classList.toggle('nav-profile-active', !!activeUser);
-      $('nav-profile-name').textContent = activeUser ? activeUser.username : 'Connexion';
+      $('nav-profile-name').textContent = activeUser ? activeUser.name : 'Connexion';
       $('nav-avatar-icon').textContent = activeUser ? activeUser.avatar : '👤';
     }
 
@@ -2024,147 +2260,194 @@
       return false;
     }
 
-    async function handleRegister(e) {
-      e.preventDefault();
-      const username = cleanText($('reg-username').value, 30);
-      const password = $('reg-password').value;
-      if (!username || !password || !cryptoReady()) return;
-
-      const users = getUsers();
-      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        alert('Ce nom de profil existe déjà.');
-        return;
-      }
-
-      const user = sanitizeUser({ username, avatar: $('reg-avatar').value, passwordHash: '0'.repeat(64), createdAt: new Date().toISOString() });
-      await setPassword(user, password);
-      users.push(user);
-      saveUsers(users);
-
-      $('register-form').reset();
-      setActiveUser(user);
-      closeProfileModal();
+    function authBusy(form, busy, label) {
+      const button = form.querySelector('button[type=submit]');
+      if (busy) { button.dataset.label = button.textContent; button.textContent = label; }
+      else if (button.dataset.label) button.textContent = button.dataset.label;
+      button.disabled = busy;
     }
 
-    /* ---------- Connexion : on choisit son profil dans une liste, puis le mot de passe ---------- */
-    // La liste réunit les profils de ce navigateur et ceux publiés dans profiles.json.
-    function loginChoices() {
-      const users = getUsers();
-      const known = new Set(users.map(u => u.username.toLowerCase()));
-      const fresh = sharedProfiles.filter(p => !known.has(p.username.toLowerCase()));
-      return { users, fresh };
+    const CLOUD_DOWN = 'Impossible de joindre le serveur des profils sur ce réseau. Le hub reste utilisable sans profil ; réessayez plus tard.';
+
+    /* ---------- Création d'un profil ---------- */
+    async function createCloudProfile(name, avatar, password, initialData) {
+      const id = profileId(name);
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      const keys = await deriveKeys(password, salt);
+      const user = { id, name, avatar, readKey: keys.readKey, writeKey: keys.writeKey, stats: initialData.stats };
+      const json = JSON.stringify(initialData);
+      const res = await cloudCommit([
+        {
+          update: { name: docName('profiles', id), fields: fsFields({ name, nameKey: name.toLowerCase(), avatar, salt }) },
+          updateTransforms: serverTime('createdAt'),
+          currentDocument: { exists: false }
+        },
+        { update: { name: docName('keys', id), fields: fsFields({ writeHash: await sha256Hex(keys.writeKey) }) }, currentDocument: { exists: false } },
+        ticketWrite(user),
+        vaultWrite(user, json),
+        boardWrite(user)
+      ]);
+      const profile = { id, name, avatar, salt };
+      directory = sanitizeDirectory(directory.concat(profile));
+      writeJson(KEY_DIRECTORY, directory);
+      return { profile, keys, vaultTime: (res.writeResults && res.writeResults[3] && res.writeResults[3].updateTime) || '' };
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const form = $('register-form');
+      const name = cleanText($('reg-username').value, 30);
+      const password = $('reg-password').value;
+      const avatar = AVATARS.includes($('reg-avatar').value) ? $('reg-avatar').value : '👤';
+      if (!name || !password || !cryptoReady()) return;
+
+      authBusy(form, true, 'Création…');
+      try {
+        // Le pseudo est-il déjà pris ? (les règles du cloud l'interdisent de toute façon)
+        const taken = await cloudFetch('/profiles/' + profileId(name)).then(() => true, err => { if (err.status === 404) return false; throw err; });
+        if (taken) {
+          alert('Ce nom de profil existe déjà. Choisissez-le dans la liste « Se connecter ».');
+          loadDirectory();
+          return;
+        }
+        const empty = sanitizeData(null);
+        const created = await createCloudProfile(name, avatar, password, empty);
+        form.reset();
+        startSession(created.profile, created.keys, empty, created.vaultTime);
+        closeProfileModal();
+      } catch (err) {
+        if (err.offline) alert(CLOUD_DOWN);
+        else alert('La création du profil a été refusée. Essayez un autre nom.');
+      } finally {
+        authBusy(form, false);
+      }
+    }
+
+    /* ---------- Connexion : on choisit son profil dans la liste, puis le mot de passe ---------- */
+    // Anciens profils créés avant le cloud sur ce navigateur : ils restent proposés dans la
+    // liste et sont transférés dans le cloud (avec leurs scores) à leur prochaine connexion.
+    function legacyUsers() {
+      const known = new Set(directory.map(p => p.id));
+      const seen = new Set();
+      return (readJson(KEY_LEGACY_USERS, []) || []).map(u => {
+        const name = cleanText(u && u.username, 30);
+        if (!name || !isHex(u.passwordHash, 64)) return null;
+        const id = profileId(name);
+        if (known.has(id) || seen.has(id)) return null;
+        seen.add(id);
+        return { id, name, avatar: AVATARS.includes(u.avatar) ? u.avatar : '👤', raw: u };
+      }).filter(Boolean);
+    }
+
+    async function checkLegacyPassword(raw, password) {
+      if (raw.passwordAlgo === 'pbkdf2' && isHex(raw.passwordSalt, 32)) {
+        const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(raw.passwordSalt), iterations: PBKDF2_ITERATIONS }, material, 256);
+        return toHex(bits) === raw.passwordHash;
+      }
+      return (await sha256Hex(password)) === raw.passwordHash;
+    }
+
+    function legacyData(raw) {
+      const history = raw.history && typeof raw.history === 'object' ? raw.history : {};
+      return sanitizeData({ stats: raw.stats, ytHistory: history.yt, movyHistory: history.movy });
+    }
+
+    function dropLegacyUser(id) {
+      const rest = (readJson(KEY_LEGACY_USERS, []) || []).filter(u => !u || profileId(cleanText(u.username, 30)) !== id);
+      if (rest.length) writeJson(KEY_LEGACY_USERS, rest);
+      else removeKeys(KEY_LEGACY_USERS);
     }
 
     function fillLoginSelect() {
-      const { users, fresh } = loginChoices();
       const select = $('login-profile-select');
       const previous = select.value;
       const options = [
-        ...users.map(u => el('option', { value: 'local:' + u.username, text: `${u.avatar} ${u.username}` })),
-        ...fresh.map(p => el('option', { value: 'shared:' + p.username, text: `${p.avatar} ${p.username} — première fois sur cet appareil` }))
+        ...directory.map(p => el('option', { value: 'cloud:' + p.id, text: `${p.avatar} ${p.name}` })),
+        ...legacyUsers().map(u => el('option', { value: 'legacy:' + u.id, text: `${u.avatar} ${u.name}` }))
       ];
       select.replaceChildren(...options);
 
       // On présélectionne le dernier profil utilisé ici : il ne reste qu'à taper le mot de passe.
-      let last = '';
-      try { last = localStorage.getItem(STORAGE_KEY_LAST) || ''; } catch (e) {}
-      const wanted = [previous, 'local:' + last, 'shared:' + last].find(v => v && options.some(o => o.value === v));
+      const last = readText(KEY_LAST);
+      const wanted = [previous, 'cloud:' + last, 'legacy:' + last].find(v => v && options.some(o => o.value === v));
       if (wanted) select.value = wanted;
-      onLoginProfileChange();
       return options.length;
-    }
-
-    function onLoginProfileChange() {
-      const firstTime = $('login-profile-select').value.startsWith('shared:');
-      $('login-hint').hidden = !firstTime;
-      $('login-password').placeholder = firstTime ? 'Choisir un mot de passe pour cet appareil…' : 'Votre mot de passe…';
-      $('login-password').autocomplete = firstTime ? 'new-password' : 'current-password';
     }
 
     async function handleLogin(e) {
       e.preventDefault();
+      const form = $('login-form');
       const choice = $('login-profile-select').value;
       const password = $('login-password').value;
       if (!choice || !password || !cryptoReady()) return;
-      const name = choice.slice(choice.indexOf(':') + 1);
+      const id = choice.slice(choice.indexOf(':') + 1);
 
-      if (choice.startsWith('shared:')) {
-        // Profil connu ailleurs mais pas encore sur ce navigateur : il est créé ici avec ce mot de passe.
-        const listed = sharedProfiles.find(p => p.username === name);
-        const users = getUsers();
-        if (!listed || users.some(u => u.username.toLowerCase() === name.toLowerCase())) return;
-        const user = sanitizeUser({ username: listed.username, avatar: listed.avatar, passwordHash: '0'.repeat(64), createdAt: new Date().toISOString() });
-        await setPassword(user, password);
-        users.push(user);
-        saveUsers(users);
+      authBusy(form, true, 'Connexion…');
+      try {
+        if (choice.startsWith('legacy:')) {
+          const legacy = legacyUsers().find(u => u.id === id);
+          if (!legacy) return;
+          if (!(await checkLegacyPassword(legacy.raw, password))) return wrongPassword();
+          const data = legacyData(legacy.raw);
+          const created = await createCloudProfile(legacy.name, legacy.avatar, password, data);
+          dropLegacyUser(id);
+          startSession(created.profile, created.keys, data, created.vaultTime);
+        } else {
+          const profile = directory.find(p => p.id === id);
+          if (!profile) return;
+          const keys = await deriveKeys(password, profile.salt);
+          let doc;
+          try { doc = await cloudFetch('/vault/' + keys.readKey); }
+          catch (err) { if (err.status === 404) return wrongPassword(); throw err; }
+          startSession(profile, keys, parseVault(doc), doc.updateTime);
+        }
         $('login-password').value = '';
-        setActiveUser(user);
         closeProfileModal();
-        return;
+      } catch (err) {
+        if (err.offline) alert(CLOUD_DOWN);
+        else if (err.status === 409 || err.code === 'ALREADY_EXISTS') { alert('Ce nom de profil existe déjà dans le cloud avec un autre mot de passe.'); loadDirectory(); }
+        else alert('Connexion impossible pour le moment. Réessayez dans un instant.');
+      } finally {
+        authBusy(form, false);
       }
+    }
 
-      const user = getUsers().find(u => u.username === name);
+    function wrongPassword() {
+      alert('Mot de passe incorrect.');
+      $('login-password').select();
+    }
+
+    async function handleLogout() {
+      if (activeUser && syncState !== 'synced') {
+        await pushNow();
+        // Se déconnecter efface les données locales du profil : on prévient si tout n'est pas envoyé.
+        if (activeUser && syncState !== 'synced' && !confirm('Vos derniers changements n\'ont pas pu être envoyés dans le cloud (réseau injoignable). Se déconnecter quand même ? Ils seront perdus.')) return;
+      }
+      endSession();
+      renderAuthView();
+    }
+
+    async function deleteProfile() {
+      const user = activeUser;
       if (!user) return;
-      if (!(await checkPassword(user, password))) {
-        alert('Mot de passe incorrect.');
-        $('login-password').select();
+      if (!confirm(`Supprimer définitivement le profil « ${user.name} », ses scores et son historique, sur tous les appareils ?`)) return;
+      try {
+        await cloudCommit([
+          ticketWrite(user),
+          { delete: docName('vault', user.readKey) },
+          { delete: docName('board', user.id) },
+          { delete: docName('profiles', user.id) },
+          { delete: docName('keys', user.id) }
+        ]);
+      } catch (err) {
+        alert(err.offline ? CLOUD_DOWN : 'La suppression a été refusée. Reconnectez-vous puis réessayez.');
         return;
       }
-
-      $('login-password').value = '';
-      setActiveUser(user);
-      if (user.passwordAlgo !== 'pbkdf2') {
-        await setPassword(activeUser, password);
-        saveActiveUser();
-      }
-      closeProfileModal();
-    }
-
-    // Liste publique des pseudos (fichier profiles.json du dépôt) : elle permet de retrouver
-    // son profil dans le menu sur n'importe quel appareil. Elle ne contient aucun mot de passe.
-    function sanitizeSharedProfiles(raw) {
-      const seen = new Set();
-      return (raw && Array.isArray(raw.profiles) ? raw.profiles : []).map(p => {
-        const username = cleanText(p && p.username, 30);
-        if (!username || seen.has(username.toLowerCase())) return null;
-        seen.add(username.toLowerCase());
-        return { username, avatar: AVATARS.includes(p.avatar) ? p.avatar : '👤' };
-      }).filter(Boolean).slice(0, 50);
-    }
-
-    function loadSharedProfiles() {
-      return fetch('./profiles.json', { cache: 'no-cache' })
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          sharedProfiles = sanitizeSharedProfiles(data);
-          if (isModalOpen('profile-modal') && !activeUser) renderAuthView();
-        })
-        .catch(() => {});
-    }
-
-    // Prépare le contenu de profiles.json à partir des profils connus ici, le copie et ouvre
-    // l'éditeur GitHub : il suffit de coller puis de valider pour publier la liste.
-    async function shareProfilesList() {
-      const names = new Map();
-      [...sharedProfiles, ...getUsers()].forEach(p => names.set(p.username.toLowerCase(), { username: p.username, avatar: p.avatar }));
-      if (names.size === 0) { alert('Créez d\'abord un profil.'); return; }
-      const json = JSON.stringify({ profiles: [...names.values()] }, null, 2) + '\n';
-
-      if (!confirm('La liste des pseudos (sans aucun mot de passe) sera visible publiquement dans votre dépôt GitHub.\n\nLe contenu va être copié : collez-le dans la page GitHub qui s\'ouvre, à la place de l\'ancien, puis validez (« Commit changes »).')) return;
-
-      let copied = false;
-      try { await navigator.clipboard.writeText(json); copied = true; } catch (e) {}
-      if (!copied) prompt('Copiez ce contenu (Ctrl+C), puis collez-le dans la page GitHub :', json);
-
-      const host = location.hostname, repo = location.pathname.split('/').filter(Boolean)[0];
-      const url = host.endsWith('.github.io') && repo
-        ? `https://github.com/${host.split('.')[0]}/${repo}/edit/main/profiles.json`
-        : 'https://github.com/MohamedGuell/hub/edit/main/profiles.json';
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    function handleLogout() {
-      setActiveUser(null);
+      directory = directory.filter(p => p.id !== user.id);
+      writeJson(KEY_DIRECTORY, directory);
+      boardCache = boardCache.filter(row => row.id !== user.id);
+      endSession();
       renderAuthView();
     }
 
@@ -2191,11 +2474,13 @@
 
     function openProfileModal() {
       if (activeUser) renderProfileView();
-      else renderAuthView();
+      else { loadDirectory(); renderAuthView(); }
       showModal('profile-modal');
     }
 
     function closeProfileModal() { hideModal('profile-modal'); }
+
+    let authTab = '';     // onglet choisi par l'utilisateur ('' = automatique)
 
     function renderAuthView() {
       $('auth-view').style.display = 'block';
@@ -2203,11 +2488,17 @@
       $('profile-modal-title').textContent = 'Connexion au profil';
 
       const count = fillLoginSelect();
-      $('auth-empty').hidden = count > 0;
-      toggleAuthTab(count === 0 ? 'register' : 'login');
+      const notice = $('auth-notice');
+      if (directoryState === 'offline') notice.textContent = count ? 'Serveur des profils injoignable sur ce réseau : la connexion risque d\'échouer.' : CLOUD_DOWN;
+      else if (directoryState === 'loading' && count === 0) notice.textContent = 'Chargement des profils…';
+      else if (count === 0) notice.textContent = 'Aucun profil pour l\'instant : créez le premier.';
+      else notice.textContent = '';
+      notice.hidden = !notice.textContent;
+      toggleAuthTab(authTab || (count === 0 && directoryState !== 'loading' ? 'register' : 'login'), true);
     }
 
-    function toggleAuthTab(tab) {
+    function toggleAuthTab(tab, automatic) {
+      if (!automatic) authTab = tab;
       const login = tab === 'login';
       $('login-form').style.display = login ? 'block' : 'none';
       $('register-form').style.display = login ? 'none' : 'block';
@@ -2220,7 +2511,7 @@
       $('auth-view').style.display = 'none';
       $('profile-view').style.display = 'flex';
       $('profile-modal-title').textContent = 'Mon profil';
-      $('profile-name-display').textContent = activeUser.username;
+      $('profile-name-display').textContent = activeUser.name;
       $('profile-avatar-display').textContent = activeUser.avatar;
 
       const history = getCombinedWatchHistory();
@@ -2243,44 +2534,16 @@
     }
 
     // ==========================================
-    // 2. HISTORIQUE DE VISIONNAGE (Movy, YouTube)
+    // 4. HISTORIQUE DE VISIONNAGE (Movy, YouTube)
     // ==========================================
-    function mergeWatchItem(list, media, item) {
-      const same = media === 'movy'
-        ? (x => x.id === item.id && x.season === item.season && x.episode === item.episode)
-        : (x => x.id === item.id);
-      return [item].concat(list.filter(x => !same(x))).slice(0, 30);
-    }
-
-    function recordWatchProgress(media, rawItem) {
-      const item = sanitizeWatchItem(media, rawItem);
-      if (!item) return;
-
-      if (activeUser) {
-        activeUser.history[media] = mergeWatchItem(activeUser.history[media], media, item);
-        saveActiveUser();
-      }
-
-      // Copie « hors profil », utilisée quand personne n'est connecté.
-      const stored = readJson(STORAGE_KEY_WATCH, {});
-      const global = { movy: sanitizeWatchList('movy', stored && stored.movy), yt: sanitizeWatchList('yt', stored && stored.yt) };
-      global[media] = mergeWatchItem(global[media], media, item);
-      writeJson(STORAGE_KEY_WATCH, global);
-
-      renderContinueWatchingShelf();
-      if (isModalOpen('profile-modal') && activeUser) renderProfileView();
-    }
-
+    // Les applications tiennent elles-mêmes leur historique dans le navigateur ; le hub
+    // l'affiche et, si un profil est connecté, l'envoie dans le cloud.
     function getCombinedWatchHistory() {
-      let source;
-      if (activeUser) source = activeUser.history;
-      else {
-        const stored = readJson(STORAGE_KEY_WATCH, {});
-        source = { movy: sanitizeWatchList('movy', stored && stored.movy), yt: sanitizeWatchList('yt', stored && stored.yt) };
-      }
+      const yt = sanitizeList(readJson(KEY_YT_HISTORY, []), sanitizeYtItem, 60);
+      const movy = sanitizeList(readJson(KEY_MOVY_HISTORY, []), sanitizeMovyItem, 30);
       return [
-        ...source.movy.map(x => Object.assign({}, x, { media: 'movy', badge: x.type === 'tv' ? `S${x.season}:E${x.episode}` : 'Film' })),
-        ...source.yt.map(x => Object.assign({}, x, { media: 'yt', badge: 'YouTube' }))
+        ...movy.map(x => Object.assign({}, x, { media: 'movy', badge: x.type === 'tv' ? `S${x.season}:E${x.episode}` : 'Film' })),
+        ...yt.map(x => Object.assign({}, x, { media: 'yt', badge: 'YouTube' }))
       ].sort((a, b) => b.timestamp - a.timestamp);
     }
 
@@ -2319,63 +2582,56 @@
       }
     }
 
-    function clearWatchHistory(askFirst = true) {
-      if (askFirst && !confirm('Voulez-vous réinitialiser votre progression et votre historique de visionnage ?')) return;
-
-      if (activeUser) {
-        activeUser.history = { movy: [], yt: [] };
-        saveActiveUser();
-      }
-      try {
-        ['hub_global_watch_v1', 'movy_history_v1', 'yt_history_v1', 'tv_sport_history'].forEach(key => localStorage.removeItem(key));
-      } catch (e) {}
-
+    function onAppDataChanged() {
       renderContinueWatchingShelf();
       if (isModalOpen('profile-modal') && activeUser) renderProfileView();
+      schedulePush();
+    }
+
+    function clearWatchHistory(askFirst = true) {
+      if (askFirst && !confirm('Voulez-vous réinitialiser votre progression et votre historique de visionnage ?')) return;
+      removeKeys(KEY_YT_HISTORY, KEY_YT_PROGRESS, KEY_MOVY_HISTORY);
+      onAppDataChanged();
     }
 
     // Messages envoyés par l'application ouverte dans le visualiseur (lecteur YouTube, Movy).
     // On n'écoute que la page du hub affichée dans ce cadre : un site tiers intégré plus
-    // profondément (lecteur vidéo, émulateur, publicité…) ne peut rien écrire ici.
+    // profondément (lecteur vidéo, émulateur, publicité…) ne peut rien déclencher ici.
     window.addEventListener('message', event => {
       const frame = $('viewer-frame');
       if (event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
 
-      if (data.type === 'HUB_RECORD_WATCH') recordWatchProgress(data.media, data.item);
+      if (data.type === 'HUB_RECORD_WATCH' || data.type === 'HUB_HISTORY_CLEARED') onAppDataChanged();
       else if (data.type === 'HUB_RECORD_SCORE') recordGameScore(data.game, data.score);
-      else if (data.type === 'HUB_HISTORY_CLEARED') clearWatchHistory(false);
+    });
+
+    // Une application du hub ouverte dans un autre onglet a modifié ses données.
+    window.addEventListener('storage', event => {
+      if (SYNC_KEYS.includes(event.key)) onAppDataChanged();
+      else if (event.key === KEY_SESSION) location.reload();     // connexion / déconnexion dans un autre onglet
     });
 
     // ==========================================
-    // 3. SCORES & CLASSEMENT
+    // 5. SCORES & CLASSEMENT
     // ==========================================
     // Appelé directement par les jeux hébergés dans le hub (window.parent.recordGameScore).
     function recordGameScore(game, rawScore) {
       if (!Object.prototype.hasOwnProperty.call(GAMES, game)) return;
-      const score = Math.floor(Number(rawScore));
-      if (!Number.isFinite(score) || score <= 0) return;
+      const score = clampInt(rawScore, 0, 1e12, 0);
+      if (score <= 0) return;
 
-      const entry = sanitizeScoreEntry({
-        player: activeUser ? activeUser.username : 'Invité',
-        avatar: activeUser ? activeUser.avatar : '👤',
-        score,
-        date: new Date().toLocaleDateString('fr-FR')
-      });
-
-      const board = getLeaderboard();
-      if (BEST_ONLY_GAMES.has(game)) {
-        const previous = board[game].find(x => x.player === entry.player);
-        if (previous && previous.score >= entry.score) return;
-        board[game] = board[game].filter(x => x.player !== entry.player);
-      }
-      board[game].push(entry);
-      saveLeaderboard(sanitizeLeaderboard(board));
-
-      if (activeUser && score > activeUser.stats[game]) {
+      if (activeUser) {
+        if (score <= activeUser.stats[game]) return;
         activeUser.stats[game] = score;
-        saveActiveUser();
+        saveSession();
+        schedulePush();
+      } else {
+        const guest = sanitizeStats(readJson(KEY_GUEST_SCORES, {}));
+        if (score <= guest[game]) return;
+        guest[game] = score;
+        writeJson(KEY_GUEST_SCORES, guest);
       }
       if (isModalOpen('leaderboard-modal') && activeLbGame === game) renderLeaderboardTable(game);
       if (isModalOpen('profile-modal') && activeUser) renderProfileView();
@@ -2383,10 +2639,29 @@
     window.recordGameScore = recordGameScore;
 
     let activeLbGame = 'tetris';
+    let boardCache = [];       // [{ id, name, avatar, scores }]
+
+    function sanitizeBoard(list) {
+      return (Array.isArray(list) ? list : []).map(row => {
+        const name = cleanText(row && row.name, 30);
+        if (!name || !/^[0-9a-f]{2,240}$/.test(row.id || '')) return null;
+        return { id: row.id, name, avatar: AVATARS.includes(row.avatar) ? row.avatar : '👤', scores: sanitizeStats(row.scores) };
+      }).filter(Boolean).slice(0, 300);
+    }
+
+    async function loadBoard() {
+      try {
+        const res = await cloudFetch('/board?pageSize=300');
+        boardCache = sanitizeBoard((res.documents || []).map(doc => Object.assign(fsObject(doc.fields), { id: doc.name.split('/').pop() })));
+        writeJson(KEY_BOARD, boardCache);
+      } catch (e) { /* hors ligne : on garde la dernière copie connue */ }
+      if (isModalOpen('leaderboard-modal')) renderLeaderboardTable(activeLbGame);
+    }
 
     function openLeaderboardModal() {
       switchLbTab(activeLbGame);
       showModal('leaderboard-modal');
+      loadBoard();
     }
 
     function closeLeaderboardModal() { hideModal('leaderboard-modal'); }
@@ -2401,11 +2676,19 @@
       renderLeaderboardTable(game);
     }
 
+    function leaderboardRows(game) {
+      // Classement du cloud, complété par ce qui vient d'être fait ici (pas encore envoyé).
+      const rows = boardCache.filter(row => !activeUser || row.id !== activeUser.id).map(row => ({ name: row.name, avatar: row.avatar, score: row.scores[game], me: false }));
+      if (activeUser) rows.push({ name: activeUser.name, avatar: activeUser.avatar, score: activeUser.stats[game], me: true });
+      else rows.push({ name: 'Invité (ce navigateur)', avatar: '👤', score: sanitizeStats(readJson(KEY_GUEST_SCORES, {}))[game], me: true });
+      return rows.filter(row => row.score > 0).sort((a, b) => b.score - a.score).slice(0, 50);
+    }
+
     function renderLeaderboardTable(game) {
       const container = $('lb-table-container');
-      const records = getLeaderboard()[game] || [];
+      const rows = leaderboardRows(game);
 
-      if (records.length === 0) {
+      if (rows.length === 0) {
         container.replaceChildren(el('div', {
           style: 'text-align:center; padding: 30px; color: var(--text-muted); font-size: 0.85rem;',
           text: `Aucun score enregistré pour ${GAMES[game]}. Lancez une partie pour inaugurer le classement !`
@@ -2419,66 +2702,16 @@
         el('thead', null, el('tr', null,
           el('th', { style: 'width: 40px;', text: 'Rang' }),
           el('th', { text: 'Joueur' }),
-          el('th', { text: game === 'bhop' ? 'Vitesse max' : 'Score' }),
-          el('th', { text: 'Date' }))),
-        el('tbody', null, ...records.map((r, i) => el('tr', null,
+          el('th', { text: game === 'bhop' ? 'Vitesse max' : 'Meilleur score' }))),
+        el('tbody', null, ...rows.map((r, i) => el('tr', null,
           el('td', { style: `font-weight: 700; color: ${i < 3 ? 'var(--text)' : 'var(--text-muted)'};`, text: medals[i] || `#${i + 1}` }),
-          el('td', null, el('span', { style: 'margin-right: 6px;', text: r.avatar }), el('b', { text: r.player })),
-          el('td', { style: 'font-weight: 600; color: #fff;', text: r.score.toLocaleString('fr-FR') + unit }),
-          el('td', { style: 'color: var(--text-muted); font-size: 0.78rem;', text: r.date }))))
+          el('td', null, el('span', { style: 'margin-right: 6px;', text: r.avatar }), r.me ? el('b', { text: r.name }) : r.name),
+          el('td', { style: 'font-weight: 600; color: #fff;', text: r.score.toLocaleString('fr-FR') + unit }))))
       ));
     }
 
     // ==========================================
-    // 4. SAUVEGARDE (transfert maison ↔ bureau)
-    // ==========================================
-    function exportBackup() {
-      const backup = {
-        app: 'Hub-MohamedGuell',
-        version: '2.0',
-        exportedAt: new Date().toISOString(),
-        users: getUsers(),
-        leaderboard: getLeaderboard()
-      };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-      const link = el('a', { href: url, download: `hub_sauvegarde_${new Date().toISOString().slice(0, 10)}.json` });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function importSaveFile(e) {
-      const input = e.target;
-      const file = input.files[0];
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        alert('Fichier trop volumineux pour être une sauvegarde du hub.');
-        input.value = '';
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        input.value = '';
-        let data;
-        try { data = JSON.parse(reader.result); } catch (err) { data = null; }
-        const users = data && sanitizeUsers(data.users);
-        if (!data || typeof data !== 'object' || !users || users.length === 0) {
-          alert('Ce fichier n\'est pas une sauvegarde valide du hub.');
-          return;
-        }
-        if (!confirm(`Remplacer les profils et scores de ce navigateur par ceux de la sauvegarde (${users.length} profil${users.length > 1 ? 's' : ''}) ?`)) return;
-
-        saveUsers(users);
-        saveLeaderboard(sanitizeLeaderboard(data.leaderboard));
-        setActiveUser(null);
-        renderAuthView();
-        alert('Sauvegarde restaurée. Reconnectez-vous à votre profil.');
-      };
-      reader.readAsText(file);
-    }
-
-    // ==========================================
-    // 5. CATALOGUE : CATÉGORIES & RECHERCHE
+    // 6. CATALOGUE : CATÉGORIES & RECHERCHE
     // ==========================================
     let activeCategory = 'all';
     let filterText = '';
@@ -2526,7 +2759,7 @@
     }
 
     // ==========================================
-    // 6. VISUALISEUR D'APPLICATIONS
+    // 7. VISUALISEUR D'APPLICATIONS
     // ==========================================
     // Remplace l'iframe du visualiseur par une neuve : la navigation n'ajoute ainsi aucune
     // entrée à l'historique du navigateur et l'application précédente est libérée de la mémoire.
@@ -2575,7 +2808,7 @@
     }
 
     // ==========================================
-    // 7. CLAVIER & DÉMARRAGE
+    // 8. CLAVIER & DÉMARRAGE
     // ==========================================
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -2594,9 +2827,21 @@
       $(id).addEventListener('mousedown', e => { if (e.target.id === id) hideModal(id); });
     });
 
+    // Envoi de dernière minute si l'onglet se ferme avec des changements en attente.
+    window.addEventListener('pagehide', () => { if (activeUser && syncState !== 'synced') pushNow(true); });
+
+    // Retour sur l'onglet : on récupère ce qui a pu changer depuis un autre appareil.
+    let lastCloudCheck = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !activeUser || pushing || Date.now() - lastCloudCheck < 120000) return;
+      lastCloudCheck = Date.now();
+      syncFromCloud();
+    });
+
     indexCards();
-    initUser();
-    loadSharedProfiles();
+    directory = sanitizeDirectory(readJson(KEY_DIRECTORY, []));
+    boardCache = sanitizeBoard(readJson(KEY_BOARD, []));
+    resumeSession();
   </script>
 </body>
 </html>
