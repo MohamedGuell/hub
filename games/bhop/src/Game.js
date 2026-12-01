@@ -10,6 +10,10 @@ export default class Game {
     this.inputMap = {};
     this.player = undefined;
     this.nextHUDUpdate = 0;
+    this.maxSpeed = 0;
+    this.reportedSpeed = 0;
+    this.nextSpeedReport = 0;
+    this.speedMaxElement = document.getElementById("speed-max");
     this.speedometerElement = document.getElementById("speedometer");
     this.debugElement = document.getElementById("debug");
 
@@ -91,8 +95,11 @@ export default class Game {
 
     // Keyboard events
     scene.actionManager = new BABYLON.ActionManager(scene);
+    // On lit la position physique des touches (evt.code) plutôt que la lettre : les commandes
+    // tombent ainsi sous les mêmes doigts en AZERTY (ZQSD) qu'en QWERTY (WASD).
+    var physicalKeys = { KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d", KeyQ: "q", Space: " " };
     var keyHandler = function (evt) {
-      var key = evt.sourceEvent.key;
+      var key = physicalKeys[evt.sourceEvent.code] || evt.sourceEvent.key;
       if (key.length == 1) {
         key = key.toLowerCase();
       }
@@ -152,13 +159,31 @@ export default class Game {
   }
 
   updateHUD(dt) {
-    this.speedometerElement.innerHTML = Math.round(this.player.getHorizSpeed());
+    var speed = Math.round(this.player.getHorizSpeed());
+    this.speedometerElement.innerHTML = speed;
+    if (speed > this.maxSpeed) {
+      this.maxSpeed = speed;
+      if (this.speedMaxElement) this.speedMaxElement.textContent = "Record : " + speed;
+    }
+    this.reportMaxSpeed();
     this.debugElement.innerHTML = `<div>pos: ${this.player.position.x.toFixed(2)},${this.player.position.y.toFixed(2)},${this.player.position.z.toFixed(2)}</div>`;
     this.debugElement.innerHTML += `<div>vel: ${this.player.velocity.x.toFixed(2)},${this.player.velocity.y.toFixed(2)},${this.player.velocity.z.toFixed(2)}</div>`;
     this.debugElement.innerHTML += `<div>onGround: ${this.player.onGround}</div>`;
     if (this.scene.debugTrace) {
       this.debugElement.innerHTML += `<div>trace: fraction: ${this.scene.debugTrace.fraction} startsolid: ${this.scene.debugTrace.startsolid} allsolid: ${this.scene.debugTrace.allsolid} plane: ${this.scene.debugTrace.plane}</div>`;
     }
+  }
+
+  // Transmet le record de vitesse au hub (classement « Bunny Hop »), au plus toutes les 5 s.
+  reportMaxSpeed() {
+    if (this.maxSpeed <= this.reportedSpeed || performance.now() < this.nextSpeedReport) return;
+    this.nextSpeedReport = performance.now() + 5000;
+    this.reportedSpeed = this.maxSpeed;
+    try {
+      if (window.parent !== window && window.parent.recordGameScore) {
+        window.parent.recordGameScore("bhop", this.maxSpeed);
+      }
+    } catch (e) {}
   }
 
   _initPointerLock() {

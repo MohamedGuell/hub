@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="fr">
 
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>Bunnyhop</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bunny Hop</title>
 
     <style>
       html, body {
@@ -63,14 +64,15 @@
   <body>
 
     <div id="hud">
-      <div id="speedometer-container"><h2>Speed</h2><div id="speedometer">0</div></div>
+      <div id="speedometer-container"><h2>Vitesse</h2><div id="speedometer">0</div><div id="speed-max" style="font-size: 14px;">Record : 0</div></div>
       <div id="debug"></div>
       <div id="controls">
-        <h2>Controls</h2>
-        <div>Move: WASD</div>
-        <div>Jump: Space</div>
-        <div>Conc: Q</div>
-        <a id="pause-button" href="#">Pause/Unpause</a>
+        <h2>Commandes</h2>
+        <div>Cliquer dans le jeu pour capturer la souris</div>
+        <div>Déplacement : ZQSD (WASD en QWERTY) ou flèches</div>
+        <div>Saut : Espace (à maintenir)</div>
+        <div>Propulsion : A (Q en QWERTY)</div>
+        <a id="pause-button" href="#" style="color: #93c5fd;">Pause / Reprendre</a>
       </div>
     </div>
     <canvas id="renderCanvas" touch-action="none"></canvas>
