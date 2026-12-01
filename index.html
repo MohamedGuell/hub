@@ -628,12 +628,46 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      transition: all 0.15s ease;
+    }
+    .continue-item-main {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: all 0.15s ease;
+      padding: 10px;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
       cursor: pointer;
+    }
+    .continue-remove, .history-remove {
+      flex: none;
+      background: none;
+      border: 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .continue-remove {
+      width: 34px;
+      border-left: 1px solid var(--border);
+    }
+    .history-remove {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+    .continue-remove:hover, .history-remove:hover {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
     }
     .continue-item-card:hover {
       background: var(--surface-hover);
@@ -1124,8 +1158,8 @@
     <div class="welcome-card">
       <img class="welcome-photo" src="./assets/bienvenue.jpg" width="120" height="160" alt="Photo d'accueil du Hub" decoding="async">
       <div>
-        <div class="welcome-title">Bienvenue sur le Hub 👋</div>
-        <p class="welcome-text">Content de vous voir ici ! Vidéos, jeux et directs sont à portée de clic : choisissez une application et installez-vous. Bonne visite.</p>
+        <div class="welcome-title">Moi, on me bloque pas le divertissement.</div>
+        <p class="welcome-text">Vidéos, jeux et directs, même au boulot.</p>
       </div>
       <button class="welcome-close" onclick="closeWelcome()" title="Fermer" aria-label="Fermer le message d'accueil">✕</button>
     </div>
@@ -2529,7 +2563,8 @@
         el('div', { class: 'history-row-main' },
           el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
           el('span', { class: 'history-row-title', text: item.title })),
-        el('button', { class: 'btn btn-subtle', style: 'font-size:0.7rem; padding:3px 8px; flex:none;', onclick: () => resumeMediaItem(item), text: 'Reprendre ↗' })
+        el('button', { class: 'btn btn-subtle', style: 'font-size:0.7rem; padding:3px 8px; flex:none; margin-left:auto;', onclick: () => resumeMediaItem(item), text: 'Reprendre ↗' }),
+        el('button', { type: 'button', class: 'history-remove', title: 'Retirer de l\'historique', 'aria-label': `Retirer de l'historique : ${item.title}`, onclick: () => removeWatchItem(item), text: '✕' })
       )));
     }
 
@@ -2555,22 +2590,34 @@
 
       grid.replaceChildren(...history.slice(0, 8).map(item => {
         const image = item.media === 'movy' ? item.poster : item.thumb;
-        const open = () => resumeMediaItem(item);
-        return el('div', {
-          class: 'continue-item-card', role: 'button', tabindex: '0', 'aria-label': `Reprendre : ${item.title}`,
-          onclick: open,
-          onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }
-        },
-          el('div', { class: 'continue-thumb-wrap' },
-            image ? el('img', { src: image, alt: '', loading: 'lazy', onerror: e => e.target.remove() }) : null),
-          el('div', { class: 'continue-item-meta' },
-            el('div', { class: 'continue-item-title', text: item.title }),
-            el('div', { class: 'continue-item-subtitle' },
-              el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
-              el('span', { text: item.date }))),
-          el('div', { class: 'continue-play-icon', 'aria-hidden': 'true', text: '▶' })
+        return el('div', { class: 'continue-item-card' },
+          el('button', { type: 'button', class: 'continue-item-main', 'aria-label': `Reprendre : ${item.title}`, onclick: () => resumeMediaItem(item) },
+            el('div', { class: 'continue-thumb-wrap' },
+              image ? el('img', { src: image, alt: '', loading: 'lazy', onerror: e => e.target.remove() }) : null),
+            el('div', { class: 'continue-item-meta' },
+              el('div', { class: 'continue-item-title', text: item.title }),
+              el('div', { class: 'continue-item-subtitle' },
+                el('span', { class: 'continue-badge ' + (item.media === 'movy' ? 'badge-movy' : 'badge-yt'), text: item.badge }),
+                el('span', { text: item.date }))),
+            el('div', { class: 'continue-play-icon', 'aria-hidden': 'true', text: '▶' })),
+          el('button', { type: 'button', class: 'continue-remove', title: 'Retirer de l\'historique', 'aria-label': `Retirer de l'historique : ${item.title}`, onclick: () => removeWatchItem(item), text: '✕' })
         );
       }));
+    }
+
+    // Retire une seule entrée de l'historique (et, pour une vidéo, sa position de reprise).
+    function removeWatchItem(item) {
+      if (item.media === 'movy') {
+        const list = sanitizeList(readJson(KEY_MOVY_HISTORY, []), sanitizeMovyItem, 30);
+        writeJson(KEY_MOVY_HISTORY, list.filter(x => !(x.id === item.id && x.season === item.season && x.episode === item.episode)));
+      } else {
+        const list = sanitizeList(readJson(KEY_YT_HISTORY, []), sanitizeYtItem, 60);
+        writeJson(KEY_YT_HISTORY, list.filter(x => x.id !== item.id));
+        const progress = sanitizeProgress(readJson(KEY_YT_PROGRESS, {}));
+        delete progress[item.id];
+        writeJson(KEY_YT_PROGRESS, progress);
+      }
+      onAppDataChanged();
     }
 
     function resumeMediaItem(item) {

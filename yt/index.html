@@ -944,6 +944,17 @@
         }
       },
 
+      // Retire une vidéo de l'historique (et sa position de reprise), puis prévient le hub.
+      removeHistory(id) {
+        store.set(LS.history, this.history().filter(x => x.id !== id));
+        const map = this.progress();
+        delete map[id];
+        store.set(LS.progress, map);
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ type: 'HUB_HISTORY_CLEARED' }, location.origin === 'null' ? '*' : location.origin); } catch (e) {}
+        }
+      },
+
       isFav(id) { return this.favs().some(x => x.id === id); },
       toggleFav(v) {
         const list = this.favs();
@@ -1592,9 +1603,12 @@
         this.setTitle(cat.title);
 
         if (cat.key === 'history') {
-          const list = Lib.history();
           this.setTitle(cat.title, '');
-          ui.grid(list, { empty: 'Aucune vidéo regardée pour le moment.' });
+          const render = () => ui.grid(Lib.history(), {
+            empty: 'Aucune vidéo regardée pour le moment.',
+            onRemove: v => { Lib.removeHistory(v.id); render(); }
+          });
+          render();
           return;
         }
         if (cat.key === 'favs') {
